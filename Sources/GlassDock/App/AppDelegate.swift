@@ -38,7 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         applyGlobalSettings()
         // React to global setting changes made in Settings, by an import, or by editing config.json.
-        observe({ [weak self] in _ = self?.model.config.global }, onChange: { [weak self] in self?.applyGlobalSettings() })
+        observeChanges({ [weak self] in _ = self?.model.config.global }, onChange: { [weak self] in self?.applyGlobalSettings() })
 
         // Accessibility can be granted (or revoked) at any time in System Settings, so poll it.
         permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in

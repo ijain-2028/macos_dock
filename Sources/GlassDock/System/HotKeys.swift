@@ -14,7 +14,7 @@ final class HotKeyCenter {
     private var handlerInstalled = false
 
     /// ⌃⌥⌘
-    static let hyper = UInt32(controlKey | optionKey | cmdKey)
+    nonisolated static let hyper = UInt32(controlKey | optionKey | cmdKey)
 
     func register(keyCode: Int, modifiers: UInt32 = HotKeyCenter.hyper, action: @escaping () -> Void) {
         installHandlerIfNeeded()

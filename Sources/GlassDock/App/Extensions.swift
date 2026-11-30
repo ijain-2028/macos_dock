@@ -27,17 +27,19 @@ extension Profile {
     var effectiveTint: Color? { Color(hex: appearance.tint) ?? Color(hex: tint) }
 }
 
+/// (Named `observeChanges`, not `observe`: NSObject subclasses already have a KVO method called
+/// `observe`, which would shadow a global function of the same name.)
 /// Re-runs `onChange` whenever any @Observable property read inside `read` changes.
 /// `withObservationTracking` fires only once, so we re-arm it after every change.
 @MainActor
-func observe(_ read: @escaping @MainActor () -> Void, onChange: @escaping @MainActor () -> Void) {
+func observeChanges(_ read: @escaping @MainActor () -> Void, onChange: @escaping @MainActor () -> Void) {
     withObservationTracking {
         read()
     } onChange: {
         DispatchQueue.main.async {
             MainActor.assumeIsolated {
                 onChange()
-                observe(read, onChange: onChange)
+                observeChanges(read, onChange: onChange)
             }
         }
     }

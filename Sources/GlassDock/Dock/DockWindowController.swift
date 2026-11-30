@@ -66,7 +66,7 @@ final class DockWindowController {
         model.fullscreen.screenProvider = { [weak self] in self?.screen }
 
         // Re-layout whenever anything that affects size, position or visibility changes.
-        observe({ [weak self] in
+        observeChanges({ [weak self] in
             guard let self else { return }
             _ = self.model.activeProfile
             _ = self.model.running.apps
