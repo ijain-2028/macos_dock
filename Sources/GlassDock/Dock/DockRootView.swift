@@ -16,7 +16,9 @@ struct DockRootView: View {
         let position = profile.behavior.position
 
         GeometryReader { geo in
-            GlassEffectContainer(spacing: 16) {
+            // No GlassEffectContainer here: it merges all glass into one layer, which drew the bar's
+            // glass on top of the icons and blended the hover labels into the bar.
+            ZStack {
                 DockBarView(profile: profile, pointer: pointer)
                     .overlay(alignment: hudAlignment(position)) {
                         if model.showProfileHUD {

@@ -47,7 +47,9 @@ struct DockBarView: View {
             removal: .offset(x: isVertical ? 0 : -slide, y: isVertical ? -slide : 0).combined(with: .opacity)
         ))
         .padding(a.padding)
-        .background { glassBackground }
+        // Glass applied *to the content itself* renders behind that content. (Putting it on a
+        // separate background view inside a GlassEffectContainer made it draw over the icons.)
+        .glassEffect(glass, in: RoundedRectangle(cornerRadius: DockMetrics.cornerRadius(a), style: .continuous))
         // Pointer-driven magnification uses a quick, slightly bouncy spring for a fluid feel.
         .animation(.interpolatingSpring(stiffness: 420, damping: 32), value: pointer)
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: tiles.map(\.id))
@@ -62,14 +64,6 @@ struct DockBarView: View {
 
     private var anchor: UnitPoint {
         switch position { case .bottom: .bottom; case .left: .leading; case .right: .trailing }
-    }
-
-    @ViewBuilder private var glassBackground: some View {
-        let shape = RoundedRectangle(cornerRadius: DockMetrics.cornerRadius(a), style: .continuous)
-        shape
-            .fill(.clear)
-            .glassEffect(glass, in: shape)
-            .shadow(color: .black.opacity(0.18), radius: 14, y: 4)
     }
 
     private var glass: Glass {

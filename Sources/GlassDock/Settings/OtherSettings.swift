@@ -127,9 +127,20 @@ struct GeneralSettings: View {
             Section("System Dock") {
                 Toggle("Hide the macOS Dock while GlassDock runs", isOn: $store.config.global.hideSystemDock)
                 Toggle("Restore the macOS Dock when quitting", isOn: $store.config.global.restoreSystemDockOnQuit)
-                Button("Restore System Dock Now") {
-                    model.store.config.global.hideSystemDock = false
-                    model.systemDock.restoreSystemDock()
+                LabeledContent("macOS Dock is currently", value: model.systemDock.isSystemDockHidden ? "Hidden" : "Visible")
+                if let error = model.systemDock.lastError {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption).foregroundStyle(.orange).textSelection(.enabled)
+                }
+                HStack {
+                    Button("Hide Now") {
+                        model.store.config.global.hideSystemDock = true
+                        model.systemDock.apply(hide: true)
+                    }
+                    Button("Restore System Dock Now") {
+                        model.store.config.global.hideSystemDock = false
+                        model.systemDock.restoreSystemDock()
+                    }
                 }
             }
             Section("Switching profiles") {

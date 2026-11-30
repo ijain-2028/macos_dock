@@ -7,6 +7,8 @@ final class OnboardingWindowController {
     private let model: AppModel
     private let onFinish: () -> Void
     private var window: NSWindow?
+    private var closeToken: NSObjectProtocol?
+    private var finished = false
 
     init(model: AppModel, onFinish: @escaping () -> Void) {
         self.model = model
@@ -23,11 +25,18 @@ final class OnboardingWindowController {
         w.isReleasedWhenClosed = false
         w.center()
         window = w
+        // Closing the window with the red button counts as finishing (choices are applied live).
+        closeToken = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.finish() }
+        }
         NSApp.activate()
         w.makeKeyAndOrderFront(nil)
     }
 
     private func finish() {
+        guard !finished else { return }
+        finished = true
+        if let closeToken { NotificationCenter.default.removeObserver(closeToken) }
         window?.close()
         window = nil
         onFinish()
@@ -115,7 +124,16 @@ struct OnboardingView: View {
             Text("GlassDock hides the system Dock by making it auto-hide with a very long delay. Your original settings are saved and restored when you quit GlassDock.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-            Toggle("Hide the macOS Dock", isOn: $hideSystemDock).toggleStyle(.switch)
+            Toggle("Hide the macOS Dock", isOn: $hideSystemDock)
+                .toggleStyle(.switch)
+                .onChange(of: hideSystemDock) { _, hide in
+                    model.store.config.global.hideSystemDock = hide
+                    model.systemDock.apply(hide: hide)
+                }
+            if let error = model.systemDock.lastError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption).foregroundStyle(.orange).textSelection(.enabled)
+            }
             Text("If GlassDock ever crashes, relaunch it or run `defaults delete com.apple.dock autohide-delay; killall Dock` in Terminal.")
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }

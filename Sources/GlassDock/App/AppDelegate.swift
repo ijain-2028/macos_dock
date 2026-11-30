@@ -30,10 +30,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         dock = DockWindowController(model: model)
 
+        // Always make the system Dock match the config at launch (it's on by default), whether
+        // or not onboarding has been finished. Onboarding can still turn it off.
+        model.systemDock.apply(hide: model.config.global.hideSystemDock)
         if model.store.isFirstLaunch || !UserDefaults.standard.bool(forKey: "OnboardingComplete") {
             showOnboarding()
-        } else {
-            model.systemDock.apply(hide: model.config.global.hideSystemDock)
         }
 
         applyGlobalSettings()

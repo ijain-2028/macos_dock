@@ -19,7 +19,7 @@ final class AppModel {
     let badges = DockBadgeReader()
     let fullscreen = FullscreenDetector()
     let stacks = FolderStackRegistry()
-    @ObservationIgnored let systemDock = SystemDockController()
+    let systemDock = SystemDockController()
     @ObservationIgnored let avoidance = WindowAvoidanceManager()
 
     /// Direction of the last profile switch, used to slide the new dock in from the correct side.
