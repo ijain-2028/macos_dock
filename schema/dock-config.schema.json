@@ -28,6 +28,9 @@
         "showMenuBarIcon": { "type": "boolean", "default": true },
         "showBadges": { "type": "boolean", "default": true, "description": "Show app notification badges." },
         "statsInterval": { "type": "number", "minimum": 0.5, "maximum": 60, "default": 2, "description": "Seconds between CPU/RAM samples." },
+        "scrollAppActions": { "type": "boolean", "default": true, "description": "Scroll on an app icon: up shows all its windows (App Exposé), down hides the app." },
+        "focusTint": { "type": "boolean", "default": true, "description": "Tint the dock's glass while a Focus (Do Not Disturb, Work, Sleep...) is on." },
+        "focusTintColor": { "$ref": "#/definitions/hexColor", "description": "Colour for the Focus tint. Omit to match the active Focus." },
         "avoidanceExcludedBundleIds": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Apps whose windows GlassDock never moves." }
       }
     },

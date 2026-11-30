@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.stats.start(interval: model.config.global.statsInterval)
         model.battery.start()
         model.trash.start()
+        model.focus.start()
         model.nowPlaying.start()
         model.fullscreen.start()
 

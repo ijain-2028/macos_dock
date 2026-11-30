@@ -45,6 +45,9 @@ public enum ConfigValidator {
         if !config.profiles.contains(where: { $0.id == config.activeProfileId }) {
             warn("activeProfileId", "\"\(config.activeProfileId)\" doesn't match any profile; the first profile will be used.")
         }
+        if let t = config.global.focusTintColor, !HexColor.isValid(t) {
+            err("global.focusTintColor", "\"\(t)\" isn't a hex colour like #5E5CE6.")
+        }
         if config.global.statsInterval < 0.5 || config.global.statsInterval > 60 {
             warn("global.statsInterval", "Should be between 0.5 and 60 seconds.")
         }

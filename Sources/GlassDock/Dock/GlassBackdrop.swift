@@ -39,10 +39,18 @@ final class DockContentView: NSView {
     required init?(coder: NSCoder) { fatalError("not used") }
 
     /// Applies the profile's look to the glass.
-    func configure(appearance a: Appearance, tint: Color?) {
+    func configure(appearance a: Appearance, tint: Color?, strongTint: Bool = false) {
         glass.cornerRadius = DockMetrics.cornerRadius(a)
         glass.style = a.glass == .clear ? .clear : .regular
-        glass.tintColor = tint.map { NSColor($0).withAlphaComponent(0.35) }
+        let newTint = tint.map { NSColor($0).withAlphaComponent(strongTint ? 0.45 : 0.35) }
+        guard newTint != glass.tintColor else { return }
+        // Cross-fade colour changes (e.g. Focus turning on) instead of snapping.
+        let fade = CATransition()
+        fade.type = .fade
+        fade.duration = 0.6
+        glass.wantsLayer = true
+        glass.layer?.add(fade, forKey: "tint")
+        glass.tintColor = newTint
     }
 
     /// Called whenever SwiftUI lays the bar out at a new size (magnification, tiles added/removed...).
