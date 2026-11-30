@@ -83,8 +83,6 @@ final class DockWindowController {
             _ = self.model.fullscreen.isFullscreen
             _ = self.model.showProfileHUD
             _ = self.model.isAccessibilityTrusted
-            _ = self.model.focus.isActive
-            _ = self.model.focus.modeIdentifier
         }, onChange: { [weak self] in self?.update() })
 
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
@@ -118,11 +116,7 @@ final class DockWindowController {
         if behavior.screen == .primary, let primary = NSScreen.screens.first, primary != screen { screen = primary }
         edgeMonitor.edge = rectEdge
         content.position = behavior.position
-        // While a Focus is on, its tint replaces the profile's tint (a status cue without a widget).
-        let g = model.config.global
-        let focusTint = g.focusTint ? model.focus.tint(override: g.focusTintColor) : nil
-        content.configure(appearance: profile.appearance, tint: focusTint ?? profile.effectiveTint,
-                          strongTint: focusTint != nil)
+        content.configure(appearance: profile.appearance, tint: profile.effectiveTint)
         updateReservation()
 
         let wantsShown = !shouldAutohide || isEdgeRevealed || isHovering || model.showProfileHUD

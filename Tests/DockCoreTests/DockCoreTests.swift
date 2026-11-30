@@ -31,14 +31,6 @@ final class ConfigDecodingTests: XCTestCase {
         XCTAssertEqual(try ConfigCodec.decode(try ConfigCodec.encode(config)), config)
     }
 
-    func testFocusSettingsDefaultsAndValidation() throws {
-        var config = try ConfigCodec.decode(Data(#"{"profiles":[{"name":"A","items":[]}]}"#.utf8))
-        XCTAssertTrue(config.global.focusTint)
-        XCTAssertNil(config.global.focusTintColor)
-        config.global.focusTintColor = "purple"
-        XCTAssertTrue(ConfigValidator.validate(config).contains { $0.path == "global.focusTintColor" && $0.severity == .error })
-    }
-
     func testDuplicateItemIdsAreMadeUnique() throws {
         let json = #"{"profiles":[{"name":"A","items":[{"type":"separator"},{"type":"separator"},{"type":"separator"}]}]}"#
         let ids = try ConfigCodec.decode(Data(json.utf8)).profiles[0].items.map(\.id)

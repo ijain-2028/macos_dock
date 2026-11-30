@@ -28,7 +28,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.stats.start(interval: model.config.global.statsInterval)
         model.battery.start()
         model.trash.start()
-        model.focus.start()
         model.nowPlaying.start()
         model.fullscreen.start()
 
@@ -69,33 +68,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     self.updateStatusIcon()
                 }
             }
-        }
-
-        // A missing Accessibility grant silently breaks full-screen hiding, blocking the system Dock,
-        // window pushing and badges, so say so loudly (once per launch).
-        if UserDefaults.standard.bool(forKey: "OnboardingComplete") && !AX.isTrusted {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.warnAboutAccessibility() }
-        }
-    }
-
-    private func warnAboutAccessibility() {
-        guard !AX.isTrusted else { return }
-        let alert = NSAlert()
-        alert.messageText = "GlassDock needs Accessibility permission"
-        alert.informativeText = """
-        Without it, GlassDock can't hide over full-screen apps, keep the macOS Dock from appearing there, \
-        move windows out of its way, or show badges.
-
-        If GlassDock is already listed in Privacy & Security › Accessibility, that entry probably \
-        belongs to an older build. Remove it with the − button, then add GlassDock again (or turn it \
-        back on when prompted).
-        """
-        alert.addButton(withTitle: "Open Accessibility Settings")
-        alert.addButton(withTitle: "Later")
-        NSApp.activate()
-        if alert.runModal() == .alertFirstButtonReturn {
-            AX.requestTrust()
-            AX.openAccessibilitySettings()
         }
     }
 

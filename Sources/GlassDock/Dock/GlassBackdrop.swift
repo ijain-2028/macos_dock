@@ -39,12 +39,12 @@ final class DockContentView: NSView {
     required init?(coder: NSCoder) { fatalError("not used") }
 
     /// Applies the profile's look to the glass.
-    func configure(appearance a: Appearance, tint: Color?, strongTint: Bool = false) {
+    func configure(appearance a: Appearance, tint: Color?) {
         glass.cornerRadius = DockMetrics.cornerRadius(a)
         glass.style = a.glass == .clear ? .clear : .regular
-        let newTint = tint.map { NSColor($0).withAlphaComponent(strongTint ? 0.45 : 0.35) }
+        let newTint = tint.map { NSColor($0).withAlphaComponent(0.35) }
         guard newTint != glass.tintColor else { return }
-        // Cross-fade colour changes (e.g. Focus turning on) instead of snapping.
+        // Cross-fade colour changes (e.g. switching to a tinted profile) instead of snapping.
         let fade = CATransition()
         fade.type = .fade
         fade.duration = 0.6

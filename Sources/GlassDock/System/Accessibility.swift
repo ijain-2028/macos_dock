@@ -7,7 +7,21 @@ import ApplicationServices
 /// resize windows, check full-screen state, and so on. It needs the user to grant permission in
 /// System Settings → Privacy & Security → Accessibility.
 enum AX {
-    static var isTrusted: Bool { AXIsProcessTrusted() }
+    /// Whether Accessibility actually works for us right now.
+    ///
+    /// `AXIsProcessTrusted()` alone can report false while the permission works, for example when
+    /// System Settings holds an entry for an older build alongside the current one. So when it says
+    /// no, we also make a real Accessibility request (ask the Dock process for its role).
+    /// If that request succeeds, the API is usable (untrusted processes get `.apiDisabled`).
+    static var isTrusted: Bool {
+        if AXIsProcessTrusted() { return true }
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else { return false }
+        let element = AXUIElementCreateApplication(dock.processIdentifier)
+        AXUIElementSetMessagingTimeout(element, 0.2)
+        var value: CFTypeRef?
+        let result = AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &value)
+        return result == .success
+    }
 
     /// Shows the system prompt that sends the user to the Accessibility settings pane.
     static func requestTrust() {

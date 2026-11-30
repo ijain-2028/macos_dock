@@ -151,25 +151,6 @@ struct GeneralSettings: View {
                     }
                 }
             }
-            Section {
-                Toggle("Tint the dock while a Focus is on", isOn: $store.config.global.focusTint)
-                HexColorPicker(title: "Custom colour (otherwise matches the Focus)", hex: $store.config.global.focusTintColor)
-                    .disabled(!model.config.global.focusTint)
-                LabeledContent("Focus right now", value: model.focus.canRead ? model.focus.modeName : "Can't read Focus status")
-                if !model.focus.canRead {
-                    Label("macOS blocked reading the Focus database. Give GlassDock Full Disk Access in System Settings › Privacy & Security.",
-                          systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).foregroundStyle(.orange)
-                    Button("Open Full Disk Access Settings") {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") { NSWorkspace.shared.open(url) }
-                    }
-                }
-            } header: {
-                Text("Focus")
-            } footer: {
-                Text("A status cue without a widget: the glass takes on the Focus colour (indigo for Do Not Disturb, teal for Sleep…). Focuses started by a schedule may not be detected.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
             Section("Switching profiles") {
                 Toggle("Two-finger swipe on the dock", isOn: $store.config.global.swipeToSwitch)
                 Toggle("Hotkeys: ⌃⌥⌘← / ⌃⌥⌘→ and ⌃⌥⌘1…9", isOn: $store.config.global.profileHotkeys)
