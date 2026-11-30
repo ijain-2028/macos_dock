@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>GlassDock</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.glassdock.GlassDock</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>GlassDock</string>
+	<key>CFBundleDisplayName</key>
+	<string>GlassDock</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<!-- Agent app: no Dock icon, no app menu. GlassDock *is* the dock. -->
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>GlassDock controls Music, Spotify and Finder to show what's playing and to open or empty the Trash.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>GlassDock shows your Downloads folder as a stack in the dock.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>GlassDock can show your Documents folder as a stack in the dock.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>GlassDock can show your Desktop folder as a stack in the dock.</string>
+</dict>
+</plist>

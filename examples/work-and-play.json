@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "activeProfileId": "work",
+  "global": {
+    "hideSystemDock": true,
+    "swipeToSwitch": true,
+    "profileHotkeys": true
+  },
+  "profiles": [
+    {
+      "id": "work",
+      "name": "Work",
+      "symbol": "briefcase.fill",
+      "tint": "#4F8CFF",
+      "items": [
+        { "type": "app", "bundleId": "com.apple.finder" },
+        { "type": "app", "bundleId": "com.apple.Safari" },
+        { "type": "app", "bundleId": "com.apple.mail" },
+        { "type": "app", "bundleId": "com.apple.iCal" },
+        { "type": "app", "bundleId": "com.apple.Notes" },
+        { "type": "url", "label": "GitHub", "url": "https://github.com", "symbol": "chevron.left.forwardslash.chevron.right" },
+        { "type": "runningApps" },
+        { "type": "separator" },
+        { "type": "folder", "path": "~/Downloads", "display": "auto", "sort": "dateAdded" },
+        { "type": "folder", "path": "~/Documents", "display": "grid", "sort": "dateModified", "preview": "icon" },
+        { "type": "widget", "kind": "cpu" },
+        { "type": "widget", "kind": "ram" },
+        { "type": "widget", "kind": "battery" },
+        { "type": "profileSwitcher" },
+        { "type": "trash" }
+      ],
+      "appearance": { "iconSize": 50, "magnificationScale": 1.5 },
+      "behavior": { "autohide": "fullscreenOnly", "pushWindows": true }
+    },
+    {
+      "id": "play",
+      "name": "Play",
+      "symbol": "gamecontroller.fill",
+      "tint": "#FF5FA2",
+      "items": [
+        { "type": "app", "bundleId": "com.apple.finder" },
+        { "type": "app", "bundleId": "com.apple.Music" },
+        { "type": "app", "bundleId": "com.apple.TV" },
+        { "type": "app", "bundleId": "com.apple.Photos" },
+        { "type": "separator" },
+        { "type": "widget", "kind": "nowPlaying", "style": "expanded" },
+        { "type": "widget", "kind": "clock" },
+        { "type": "profileSwitcher" },
+        { "type": "trash" }
+      ],
+      "appearance": { "iconSize": 58, "magnificationScale": 1.8, "glass": "clear" },
+      "behavior": { "showRunningApps": false }
+    }
+  ]
+}

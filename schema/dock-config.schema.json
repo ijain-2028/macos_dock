@@ -1,0 +1,161 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://glassdock.app/schema/dock-config.schema.json",
+  "title": "GlassDock configuration",
+  "description": "A GlassDock config: global settings plus one or more profiles. Each profile is a complete, separate dock. Every field except profiles[].items[].type (and the per-type required fields) is optional and falls back to a default.",
+  "type": "object",
+  "required": ["profiles"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1, "description": "Always 1 for this version of GlassDock." },
+    "activeProfileId": { "type": "string", "description": "id of the profile shown when the config is applied. Defaults to the first profile." },
+    "global": { "$ref": "#/definitions/global" },
+    "profiles": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/profile" } }
+  },
+  "definitions": {
+    "hexColor": { "type": "string", "pattern": "^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$" },
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9._-]+$", "description": "Stable identifier, unique within its list. Optional: generated if omitted." },
+    "global": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hideSystemDock": { "type": "boolean", "default": true, "description": "Hide the macOS Dock while GlassDock runs." },
+        "restoreSystemDockOnQuit": { "type": "boolean", "default": true },
+        "swipeToSwitch": { "type": "boolean", "default": true, "description": "Two-finger horizontal swipe over the dock switches profiles." },
+        "profileHotkeys": { "type": "boolean", "default": true, "description": "Ctrl+Opt+Cmd+Left/Right cycle profiles, Ctrl+Opt+Cmd+1..9 jump to one." },
+        "launchAtLogin": { "type": "boolean", "default": false },
+        "showMenuBarIcon": { "type": "boolean", "default": true },
+        "showBadges": { "type": "boolean", "default": true, "description": "Show app notification badges." },
+        "statsInterval": { "type": "number", "minimum": 0.5, "maximum": 60, "default": 2, "description": "Seconds between CPU/RAM samples." },
+        "avoidanceExcludedBundleIds": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Apps whose windows GlassDock never moves." }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["name", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "symbol": { "type": "string", "default": "dock.rectangle", "description": "SF Symbol name shown on the profile switcher, e.g. briefcase.fill, gamecontroller.fill, paintbrush.fill." },
+        "tint": { "$ref": "#/definitions/hexColor", "description": "Accent colour for this profile's glass and switcher." },
+        "items": { "type": "array", "items": { "$ref": "#/definitions/item" } },
+        "appearance": { "$ref": "#/definitions/appearance" },
+        "behavior": { "$ref": "#/definitions/behavior" }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "iconSize": { "type": "number", "minimum": 24, "maximum": 128, "default": 52 },
+        "magnification": { "type": "boolean", "default": true },
+        "magnificationScale": { "type": "number", "minimum": 1, "maximum": 3, "default": 1.6 },
+        "magnificationRange": { "type": "number", "minimum": 1, "maximum": 6, "default": 3, "description": "How many neighbouring icons grow with the hovered one." },
+        "glass": { "enum": ["regular", "clear"], "default": "regular", "description": "regular = frosted Liquid Glass, clear = more transparent glass." },
+        "tint": { "$ref": "#/definitions/hexColor", "description": "Glass tint. Overrides the profile tint." },
+        "cornerRadius": { "type": "number", "minimum": 0, "maximum": 80, "description": "Omit for automatic." },
+        "spacing": { "type": "number", "minimum": 0, "maximum": 40, "default": 6 },
+        "padding": { "type": "number", "minimum": 0, "maximum": 40, "default": 8 },
+        "labels": { "enum": ["hover", "always", "never"], "default": "hover" },
+        "indicator": { "enum": ["dot", "bar", "none"], "default": "dot", "description": "Running-app indicator style." }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": { "enum": ["bottom", "left", "right"], "default": "bottom" },
+        "autohide": { "enum": ["fullscreenOnly", "never", "always"], "default": "fullscreenOnly", "description": "fullscreenOnly = always visible (windows are pushed aside) except over full-screen apps, where it reveals at the screen edge. never = always visible. always = hidden until the pointer touches the edge." },
+        "pushWindows": { "type": "boolean", "default": true, "description": "Move/resize other windows so they don't sit under the dock." },
+        "showRunningApps": { "type": "boolean", "default": true, "description": "Show running apps that aren't pinned, at the runningApps item (or after the last app)." },
+        "bounceOnLaunch": { "type": "boolean", "default": true },
+        "screen": { "enum": ["primary", "pointer"], "default": "primary", "description": "primary = the menu-bar screen. pointer = follows the pointer to other screens." }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["app", "folder", "url", "widget", "profileSwitcher", "separator", "spacer", "trash", "runningApps"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "app" } } },
+          "then": {
+            "required": ["bundleId"],
+            "additionalProperties": false,
+            "properties": {
+              "type": true,
+              "id": { "$ref": "#/definitions/id" },
+              "bundleId": { "type": "string", "minLength": 1, "description": "e.g. com.apple.Safari. Use ids from the installed-apps list." },
+              "label": { "type": "string", "description": "Custom label. Defaults to the app's name." }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "folder" } } },
+          "then": {
+            "required": ["path"],
+            "additionalProperties": false,
+            "properties": {
+              "type": true,
+              "id": { "$ref": "#/definitions/id" },
+              "path": { "type": "string", "minLength": 1, "description": "Absolute or ~/ path, e.g. ~/Downloads." },
+              "label": { "type": "string" },
+              "display": { "enum": ["auto", "fan", "grid", "list"], "default": "auto", "description": "auto = fan for 10 or fewer items, grid otherwise." },
+              "sort": { "enum": ["dateAdded", "dateModified", "name", "kind"], "default": "dateAdded" },
+              "preview": { "enum": ["stack", "icon"], "default": "stack", "description": "stack = newest files piled up, icon = the folder icon." },
+              "maxItems": { "type": "integer", "minimum": 1, "maximum": 500, "default": 40 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "url" } } },
+          "then": {
+            "required": ["url", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "type": true,
+              "id": { "$ref": "#/definitions/id" },
+              "url": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9+.-]*:", "description": "Any URL with a scheme: https://, mailto:, x-apple.systempreferences:, raycast://..." },
+              "label": { "type": "string", "minLength": 1 },
+              "symbol": { "type": "string", "description": "Optional SF Symbol name. Defaults to a globe." }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "widget" } } },
+          "then": {
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "type": true,
+              "id": { "$ref": "#/definitions/id" },
+              "kind": { "enum": ["nowPlaying", "battery", "cpu", "ram", "clock"] },
+              "style": { "enum": ["compact", "expanded"], "default": "compact", "description": "expanded widgets are wider and show more detail." }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "spacer" } } },
+          "then": {
+            "additionalProperties": false,
+            "properties": {
+              "type": true,
+              "id": { "$ref": "#/definitions/id" },
+              "size": { "type": "number", "minimum": 0, "maximum": 400, "description": "Width in points. Defaults to half an icon." }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["profileSwitcher", "separator", "trash", "runningApps"] } } },
+          "then": {
+            "additionalProperties": false,
+            "properties": { "type": true, "id": { "$ref": "#/definitions/id" } }
+          }
+        }
+      ]
+    }
+  }
+}

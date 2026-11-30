@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "name": "Minimal",
+      "symbol": "circle.grid.2x2.fill",
+      "items": [
+        { "type": "app", "bundleId": "com.apple.finder" },
+        { "type": "app", "bundleId": "com.apple.Safari" },
+        { "type": "app", "bundleId": "com.apple.Terminal" },
+        { "type": "runningApps" },
+        { "type": "spacer", "size": 12 },
+        { "type": "folder", "path": "~/Downloads" },
+        { "type": "trash" }
+      ],
+      "appearance": { "iconSize": 44, "magnification": false, "labels": "never", "indicator": "bar" },
+      "behavior": { "position": "left", "autohide": "always" }
+    }
+  ]
+}

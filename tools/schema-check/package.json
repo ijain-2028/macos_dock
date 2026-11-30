@@ -1,0 +1,14 @@
+{
+  "name": "glassdock-schema-check",
+  "private": true,
+  "type": "module",
+  "description": "Validates example configs against the JSON Schema and generates Sources/DockCore/Generated/Embedded.swift",
+  "scripts": {
+    "check": "node check.mjs",
+    "generate": "node generate.mjs",
+    "all": "node check.mjs && node generate.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1"
+  }
+}

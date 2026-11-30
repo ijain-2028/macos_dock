@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "activeProfileId": "studio",
+  "profiles": [
+    {
+      "id": "studio",
+      "name": "Studio",
+      "symbol": "paintbrush.pointed.fill",
+      "tint": "#FFB547",
+      "items": [
+        { "type": "app", "bundleId": "com.apple.finder" },
+        { "type": "app", "bundleId": "com.apple.Photos" },
+        { "type": "app", "bundleId": "com.apple.FinalCut", "label": "Final Cut" },
+        { "type": "app", "bundleId": "com.apple.logic10", "label": "Logic" },
+        { "type": "runningApps" },
+        { "type": "separator" },
+        { "type": "folder", "path": "~/Desktop", "display": "grid", "label": "Desktop" },
+        { "type": "folder", "path": "~/Downloads", "display": "fan" },
+        { "type": "widget", "kind": "nowPlaying" },
+        { "type": "widget", "kind": "cpu", "style": "expanded" },
+        { "type": "widget", "kind": "ram", "style": "expanded" },
+        { "type": "profileSwitcher" },
+        { "type": "trash" }
+      ],
+      "appearance": { "iconSize": 54, "magnificationScale": 1.7, "magnificationRange": 4, "cornerRadius": 26 },
+      "behavior": { "screen": "pointer" }
+    },
+    {
+      "id": "review",
+      "name": "Review",
+      "symbol": "eye.fill",
+      "items": [
+        { "type": "app", "bundleId": "com.apple.finder" },
+        { "type": "app", "bundleId": "com.apple.QuickTimePlayerX" },
+        { "type": "app", "bundleId": "com.apple.Preview" },
+        { "type": "separator" },
+        { "type": "widget", "kind": "battery", "style": "expanded" },
+        { "type": "widget", "kind": "clock" },
+        { "type": "profileSwitcher" }
+      ],
+      "behavior": { "autohide": "always" }
+    }
+  ]
+}
