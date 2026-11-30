@@ -60,10 +60,6 @@ struct DockBarView: View {
             return true
         }
         .contextMenu { BarContextMenu() }
-        // Tell the window controller which app is under the pointer, for scroll actions.
-        .onChange(of: hovered.flatMap { tiles[$0].bundleId }, initial: true) { _, bundleId in
-            model.hoveredBundleId = bundleId
-        }
     }
 
     private var slide: CGFloat { model.switchForward ? 60 : -60 }

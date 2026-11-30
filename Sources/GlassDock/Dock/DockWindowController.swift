@@ -322,11 +322,7 @@ final class DockWindowController {
         edgeMonitor.start()
     }
 
-    // MARK: - Scrolling: swipe along the dock = switch profile; scroll across an app = windows / hide
-
-    private var appScrollAccumulator: CGFloat = 0
-    private var appScrollFired = false
-    private var lastWheelAction = Date.distantPast
+    // MARK: - Two-finger swipe along the dock switches profiles
 
     private func setupSwipe() {
         scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
@@ -336,52 +332,20 @@ final class DockWindowController {
     }
 
     private func handleScroll(_ event: NSEvent) {
-        guard event.window === panel else { return }
-        // Ignore the momentum that follows a trackpad gesture, so one flick = one action.
+        guard event.window === panel, model.config.global.swipeToSwitch else { return }
+        // Only real trackpad gestures have phases. Ignore the momentum that follows a swipe.
         guard event.momentumPhase.isEmpty else { return }
-        let isTrackpad = !event.phase.isEmpty
-        if event.phase == .began {
-            swipeAccumulator = 0; swipeFired = false
-            appScrollAccumulator = 0; appScrollFired = false
-        }
-        if isTrackpad && !(event.phase == .began || event.phase == .changed) { return }
-
+        if event.phase == .began { swipeAccumulator = 0; swipeFired = false }
+        guard event.phase == .began || event.phase == .changed else { return }
         let dx = event.scrollingDeltaX, dy = event.scrollingDeltaY
         let alongDock = behavior.position == .bottom ? dx : dy
         let across = behavior.position == .bottom ? dy : dx
-
-        if abs(alongDock) > abs(across) {
-            // Two-finger swipe along the dock switches profiles (trackpads only).
-            guard isTrackpad, model.config.global.swipeToSwitch else { return }
-            swipeAccumulator += alongDock
-            if !swipeFired && abs(swipeAccumulator) > 45 {
-                swipeFired = true
-                model.switchProfile(by: swipeAccumulator < 0 ? 1 : -1)
-                NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
-            }
-            return
+        guard abs(alongDock) > abs(across) else { return }
+        swipeAccumulator += alongDock
+        if !swipeFired && abs(swipeAccumulator) > 45 {
+            swipeFired = true
+            model.switchProfile(by: swipeAccumulator < 0 ? 1 : -1)
+            NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
         }
-
-        // Scroll across the dock while over an app: "up" shows all its windows, "down" hides it.
-        guard model.config.global.scrollAppActions, let bundleId = model.hoveredBundleId else { return }
-        // Normalise to the direction the fingers (or wheel) moved, whatever the "natural scrolling" setting.
-        let towardsUp = event.isDirectionInvertedFromDevice ? -across : across
-        if isTrackpad {
-            appScrollAccumulator += towardsUp
-            guard !appScrollFired, abs(appScrollAccumulator) > 18 else { return }
-            appScrollFired = true
-            performScrollAction(up: appScrollAccumulator > 0, bundleId: bundleId)
-        } else {
-            // Mouse wheels have no gesture phases: act on the first notch, then ignore the rest of the spin.
-            guard Date().timeIntervalSince(lastWheelAction) > 0.5, abs(towardsUp) > 0.5 else { return }
-            lastWheelAction = Date()
-            performScrollAction(up: towardsUp > 0, bundleId: bundleId)
-        }
-    }
-
-    private func performScrollAction(up: Bool, bundleId: String) {
-        guard model.running.isRunning(bundleId) else { return }
-        if up { DockActions.showAllWindows(bundleId: bundleId) } else { DockActions.hide(bundleId: bundleId) }
-        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
     }
 }

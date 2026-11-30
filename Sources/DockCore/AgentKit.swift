@@ -81,8 +81,7 @@ public enum AgentKit {
         windows aside, but hides over full-screen apps; never; always), `pushWindows`, `showRunningApps`, \
         `runningAppsDisplay` (stack = unpinned running apps collected in one stack tile, inline = one tile each), \
         `bounceOnLaunch`, `screen` (primary|pointer).
-        - **global** (shared by all profiles) includes `scrollAppActions` (scroll up on an app = show its \
-        windows, down = hide it) and `focusTint` / `focusTintColor` (tint the glass while a Focus is on).
+        - **global** (shared by all profiles) includes `focusTint` / `focusTintColor` (tint the glass while a Focus is on).
         - `symbol` and `tint` on a profile give the switcher its look. Use SF Symbol names, e.g. `briefcase.fill`, \
         `house.fill`, `gamecontroller.fill`, `music.note`, `paintbrush.fill`, `terminal.fill`, `book.fill`, `moon.fill`.
 

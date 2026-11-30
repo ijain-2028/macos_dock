@@ -31,9 +31,8 @@ final class ConfigDecodingTests: XCTestCase {
         XCTAssertEqual(try ConfigCodec.decode(try ConfigCodec.encode(config)), config)
     }
 
-    func testScrollAndFocusSettingsDefaultsAndValidation() throws {
+    func testFocusSettingsDefaultsAndValidation() throws {
         var config = try ConfigCodec.decode(Data(#"{"profiles":[{"name":"A","items":[]}]}"#.utf8))
-        XCTAssertTrue(config.global.scrollAppActions)
         XCTAssertTrue(config.global.focusTint)
         XCTAssertNil(config.global.focusTintColor)
         config.global.focusTintColor = "purple"

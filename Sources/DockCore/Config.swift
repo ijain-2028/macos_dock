@@ -96,8 +96,6 @@ public struct GlobalSettings: Codable, Equatable, Sendable {
     public var showMenuBarIcon: Bool = true
     /// Mirror notification badges (e.g. unread counts) from the hidden system Dock.
     public var showBadges: Bool = true
-    /// Scroll on an app icon: up shows all its windows (App Exposé), down hides the app.
-    public var scrollAppActions: Bool = true
     /// Tint the dock's glass while a Focus (Do Not Disturb, Work, Sleep...) is on.
     public var focusTint: Bool = true
     /// Hex colour for the Focus tint. nil = match the active Focus (indigo for Do Not Disturb, etc.).
@@ -112,7 +110,7 @@ public struct GlobalSettings: Codable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {
         case hideSystemDock, restoreSystemDockOnQuit, blockSystemDockInFullscreen, swipeToSwitch, profileHotkeys, launchAtLogin
         case showMenuBarIcon, showBadges, statsInterval, avoidanceExcludedBundleIds
-        case scrollAppActions, focusTint, focusTintColor
+        case focusTint, focusTintColor
     }
 
     public init(from decoder: Decoder) throws {
@@ -128,7 +126,6 @@ public struct GlobalSettings: Codable, Equatable, Sendable {
         showBadges = try c.value(.showBadges, d.showBadges)
         statsInterval = try c.value(.statsInterval, d.statsInterval)
         avoidanceExcludedBundleIds = try c.value(.avoidanceExcludedBundleIds, d.avoidanceExcludedBundleIds)
-        scrollAppActions = try c.value(.scrollAppActions, d.scrollAppActions)
         focusTint = try c.value(.focusTint, d.focusTint)
         focusTintColor = try c.decodeIfPresent(String.self, forKey: .focusTintColor)
     }

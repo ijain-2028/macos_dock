@@ -16,8 +16,6 @@ indicators, and a config that an AI agent can write for you.
   clock. Each one is an ordinary dock item: place it, style it compact or expanded, or remove it.
 - **Agent configurable.** Download the Agent Kit, give it to any AI with a description of what you
   want, then import its reply. You get a preview, and your current config is backed up first.
-- **Hidden gestures.** Scroll up on an app icon to see all its windows (App Exposé). Scroll
-  down to hide the app.
 - **Focus tint.** The glass subtly takes on the Focus colour while Do Not Disturb, Work, Sleep
   and so on are on.
 - **Feels like the Dock.** Magnification, bounce on launch, running indicators, notification

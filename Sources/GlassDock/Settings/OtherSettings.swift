@@ -152,14 +152,6 @@ struct GeneralSettings: View {
                 }
             }
             Section {
-                Toggle("Scroll on an app: up shows its windows, down hides it", isOn: $store.config.global.scrollAppActions)
-            } header: {
-                Text("Gestures")
-            } footer: {
-                Text("Swipe two fingers up over a running app's icon for App Exposé (all its windows), and down to hide the app. With a mouse, one wheel notch does the same.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section {
                 Toggle("Tint the dock while a Focus is on", isOn: $store.config.global.focusTint)
                 HexColorPicker(title: "Custom colour (otherwise matches the Focus)", hex: $store.config.global.focusTintColor)
                     .disabled(!model.config.global.focusTint)

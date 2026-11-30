@@ -36,26 +36,6 @@ enum DockActions {
         }
     }
 
-    /// Brings the app forward and shows all its windows (App Exposé), like Mission Control's
-    /// "Application windows". Uses the Dock's private CoreDock notification, falling back to
-    /// launching Mission Control with its App Exposé argument.
-    static func showAllWindows(bundleId: String) {
-        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleId).first else { return }
-        if app.isHidden { app.unhide() }
-        app.activate()
-        // Exposé acts on the *frontmost* app, so wait for the activation to land.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-            if let send = CoreDock.sendNotification {
-                send("com.apple.expose.front.awake" as CFString, 0)
-            } else {
-                let p = Process()
-                p.executableURL = URL(fileURLWithPath: "/System/Applications/Mission Control.app/Contents/MacOS/Mission Control")
-                p.arguments = ["2"]   // 2 = application windows
-                try? p.run()
-            }
-        }
-    }
-
     static func hide(bundleId: String) {
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleId).forEach { $0.hide() }
     }
@@ -160,13 +140,3 @@ final class TrashState {
     }
 }
 
-/// Private Dock SPI, looked up at runtime so a missing symbol can't crash the app.
-enum CoreDock {
-    typealias SendNotification = @convention(c) (CFString, Int32) -> Void
-
-    static let sendNotification: SendNotification? = {
-        let path = "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices"
-        guard let handle = dlopen(path, RTLD_LAZY), let symbol = dlsym(handle, "CoreDockSendNotification") else { return nil }
-        return unsafeBitCast(symbol, to: SendNotification.self)
-    }()
-}
