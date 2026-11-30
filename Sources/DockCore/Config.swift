@@ -239,6 +239,13 @@ public enum AutohideMode: String, Codable, CaseIterable, Sendable {
     case always
 }
 
+public enum RunningAppsDisplay: String, Codable, CaseIterable, Sendable {
+    /// All running-but-unpinned apps are collected into one stack tile (opens as a fan or grid).
+    case stack
+    /// Each running-but-unpinned app gets its own tile, like the system Dock.
+    case inline
+}
+
 public enum ScreenChoice: String, Codable, CaseIterable, Sendable {
     /// The screen with the menu bar.
     case primary
@@ -253,12 +260,14 @@ public struct Behavior: Codable, Equatable, Sendable {
     public var pushWindows: Bool = true
     /// Show running apps that aren't pinned (at the `runningApps` item, or after the last app).
     public var showRunningApps: Bool = true
+    /// How running-but-unpinned apps are shown: in one stack, or side by side.
+    public var runningAppsDisplay: RunningAppsDisplay = .stack
     public var bounceOnLaunch: Bool = true
     public var screen: ScreenChoice = .primary
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case position, autohide, pushWindows, showRunningApps, bounceOnLaunch, screen }
+    enum CodingKeys: String, CodingKey { case position, autohide, pushWindows, showRunningApps, runningAppsDisplay, bounceOnLaunch, screen }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -267,6 +276,7 @@ public struct Behavior: Codable, Equatable, Sendable {
         autohide = try c.value(.autohide, d.autohide)
         pushWindows = try c.value(.pushWindows, d.pushWindows)
         showRunningApps = try c.value(.showRunningApps, d.showRunningApps)
+        runningAppsDisplay = try c.value(.runningAppsDisplay, d.runningAppsDisplay)
         bounceOnLaunch = try c.value(.bounceOnLaunch, d.bounceOnLaunch)
         screen = try c.value(.screen, d.screen)
     }

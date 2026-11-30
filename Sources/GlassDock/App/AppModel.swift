@@ -46,6 +46,7 @@ final class AppModel {
     // Hooks set by AppDelegate so views can open windows without knowing about AppKit controllers.
     @ObservationIgnored var openSettings: (SettingsSection?) -> Void = { _ in }
     @ObservationIgnored var openStack: (FolderItem, CGRect) -> Void = { _, _ in }
+    @ObservationIgnored var openRunningStack: (CGRect) -> Void = { _ in }
 
     var config: DockConfig { store.config }
     var activeProfile: Profile { store.config.activeProfile ?? Profile(id: "main", name: "Main", items: []) }

@@ -7,7 +7,12 @@ struct DockTile: Identifiable, Equatable {
     enum Kind: Equatable {
         case item(DockItem)
         case running(RunningAppsModel.RunningApp)
+        /// All running-but-unpinned apps collected into one stack tile.
+        case runningStack([RunningAppsModel.RunningApp])
     }
+
+    /// Stable id so the stack tile animates in/out instead of being re-created.
+    static let runningStackId = "running-apps-stack"
     var id: String
     var kind: Kind
 
@@ -15,6 +20,7 @@ struct DockTile: Identifiable, Equatable {
         switch kind {
         case .item(let item): item.appBundleId
         case .running(let app): app.bundleId
+        case .runningStack: nil
         }
     }
 }
@@ -41,10 +47,12 @@ enum DockLayout {
     @MainActor
     static func tiles(for profile: Profile, running: RunningAppsModel) -> [DockTile] {
         var tiles: [DockTile] = []
-        let pinned = Set(profile.items.compactMap(\.appBundleId))
-        let unpinned = running.apps
-            .filter { app in app.bundleId.map { !pinned.contains($0) } ?? true }
-            .map { DockTile(id: "running-\($0.id)", kind: .running($0)) }
+        let unpinnedApps = unpinnedApps(for: profile, running: running)
+        // Either one tile per app, or a single stack tile holding them all (only if there are any).
+        let unpinned: [DockTile] = switch profile.behavior.runningAppsDisplay {
+        case .inline: unpinnedApps.map { DockTile(id: "running-\($0.id)", kind: .running($0)) }
+        case .stack: unpinnedApps.isEmpty ? [] : [DockTile(id: DockTile.runningStackId, kind: .runningStack(unpinnedApps))]
+        }
 
         let hasPlaceholder = profile.items.contains { $0.kind == .runningApps }
         // Without an explicit placeholder, running apps go after the last pinned app.
@@ -64,6 +72,13 @@ enum DockLayout {
         }
         if profile.behavior.showRunningApps && !insertedRunning && !hasPlaceholder { tiles = unpinned + tiles }
         return tiles
+    }
+
+    /// Running apps that aren't pinned in this profile, in launch order.
+    @MainActor
+    static func unpinnedApps(for profile: Profile, running: RunningAppsModel) -> [RunningAppsModel.RunningApp] {
+        let pinned = Set(profile.items.compactMap(\.appBundleId))
+        return running.apps.filter { app in app.bundleId.map { !pinned.contains($0) } ?? true }
     }
 
     /// Size of a tile along the dock's main axis, before magnification.

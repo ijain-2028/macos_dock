@@ -34,6 +34,47 @@ struct FolderTileView: View {
     }
 }
 
+/// The "Open Apps" stack: the newest running-but-unpinned apps piled up, like a folder stack.
+struct RunningStackTile: View {
+    @Environment(AppModel.self) private var model
+    let apps: [RunningAppsModel.RunningApp]
+    let size: CGFloat
+
+    var body: some View {
+        // Newest (most recently launched) on top.
+        let shown = Array(apps.suffix(3))
+        let hasBadge = apps.contains { app in app.bundleId.map { model.badges.badges[$0] != nil } ?? false }
+        ZStack {
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, app in
+                let depth = shown.count - 1 - index      // 0 = top of the pile
+                Image(nsImage: app.url.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSImage())
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: size * 0.78, height: size * 0.78)
+                    .rotationEffect(.degrees(Double(depth) * -7))
+                    .offset(x: CGFloat(depth) * -size * 0.07, y: CGFloat(depth) * -size * 0.05)
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+            }
+        }
+        .frame(width: size, height: size)
+        .overlay(alignment: .topTrailing) {
+            if apps.count > 3 {
+                Text("\(apps.count)")
+                    .font(.system(size: max(9, size * 0.2), weight: .bold, design: .rounded))
+                    .padding(.horizontal, size * 0.07)
+                    .frame(minWidth: size * 0.32, minHeight: size * 0.32)
+                    .background(.regularMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 0.5))
+                    .offset(x: size * 0.06, y: -size * 0.04)
+            } else if hasBadge {
+                Circle().fill(.red).frame(width: size * 0.2, height: size * 0.2).offset(x: size * 0.02, y: -size * 0.02)
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.75), value: apps.map(\.id))
+    }
+}
+
 /// A URL tile: an SF Symbol (or a globe) on a tinted glass tile.
 struct LinkTileView: View {
     let link: LinkItem

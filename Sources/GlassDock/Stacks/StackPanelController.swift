@@ -2,7 +2,8 @@ import AppKit
 import DockCore
 import SwiftUI
 
-/// Shows a folder stack (fan, grid or list) in its own floating, transparent panel next to the tile.
+/// Shows a stack (a folder, or the running apps) as a fan, grid or list in its own floating,
+/// transparent panel next to the tile.
 ///
 /// A custom panel instead of a SwiftUI `.popover` gives full control: no arrow chrome, a true
 /// "fan" with no background, our own glass, and spring animations from the tile.
@@ -10,25 +11,52 @@ import SwiftUI
 final class StackPanelController {
     private var panel: NSPanel?
     private var monitors: [Any] = []
-    private var currentPath: String?
+    /// Identifies the stack that's open (a folder path, or "running-apps"), so clicking its tile again closes it.
+    private var currentKey: String?
     private let model: AppModel
 
     init(model: AppModel) { self.model = model }
 
-    func toggle(folder: FolderItem, anchor: CGRect) {
-        if currentPath == folder.expandedPath { close(); return }
-        close()
-        show(folder: folder, anchor: anchor)
-    }
+    // MARK: - Public entry points
 
-    private func show(folder: FolderItem, anchor: CGRect) {
+    func toggle(folder: FolderItem, anchor: CGRect) {
+        let key = folder.expandedPath
+        if currentKey == key { close(); return }
+        close()
+
         let stack = model.stacks.model(for: folder)
         let position = model.activeProfile.behavior.position
         let display: FolderDisplay = folder.display == .auto
-            ? (stack.entries.count <= 10 && position == .bottom ? .fan : .grid)
+            ? autoDisplay(count: stack.entries.count, position: position)
             : (folder.display == .fan && position != .bottom ? .list : folder.display)
+        let view = StackView(folder: folder, stack: stack, display: display, edge: position) { [weak self] in self?.close() }
+        present(key: key, display: display, count: stack.entries.count, anchor: anchor, content: AnyView(view))
+    }
 
-        let size = StackView.preferredSize(display: display, count: stack.entries.count)
+    /// The "Open Apps" stack: running apps that aren't pinned in the current profile.
+    func toggleRunningApps(anchor: CGRect) {
+        let key = "running-apps"
+        if currentKey == key { close(); return }
+        close()
+
+        let count = DockLayout.unpinnedApps(for: model.activeProfile, running: model.running).count
+        guard count > 0 else { return }
+        let position = model.activeProfile.behavior.position
+        let display = autoDisplay(count: count, position: position)
+        let view = RunningAppsStackView(display: display, edge: position) { [weak self] in self?.close() }
+        present(key: key, display: display, count: count, anchor: anchor, content: AnyView(view))
+    }
+
+    /// Same rule as `FolderDisplay.auto`: a fan for a few items on a bottom dock, otherwise a grid.
+    private func autoDisplay(count: Int, position: DockPosition) -> FolderDisplay {
+        count <= 10 && position == .bottom ? .fan : .grid
+    }
+
+    // MARK: - Presenting
+
+    private func present(key: String, display: FolderDisplay, count: Int, anchor: CGRect, content: AnyView) {
+        let position = model.activeProfile.behavior.position
+        let size = StackView.preferredSize(display: display, count: count)
         let gap: CGFloat = 10
         var frame: CGRect
         switch position {
@@ -55,9 +83,7 @@ final class StackPanelController {
         panel.hasShadow = false
         panel.hidesOnDeactivate = false
 
-        let root = StackView(folder: folder, stack: stack, display: display, edge: position) { [weak self] in self?.close() }
-            .environment(model)
-        let host = FirstMouseHostingView(rootView: root)
+        let host = FirstMouseHostingView(rootView: content.environment(model))
         host.sizingOptions = []
         if display == .fan {
             panel.contentView = host            // fans float with no background
@@ -71,7 +97,7 @@ final class StackPanelController {
         }
         panel.orderFrontRegardless()
         self.panel = panel
-        currentPath = folder.expandedPath
+        currentKey = key
 
         // Close when clicking anywhere else, in another app or in our dock.
         let outside: (NSPoint) -> Void = { [weak self] p in
@@ -94,7 +120,7 @@ final class StackPanelController {
     func close() {
         monitors.forEach { NSEvent.removeMonitor($0) }
         monitors = []
-        currentPath = nil
+        currentKey = nil
         guard let panel else { return }
         self.panel = nil
         NSAnimationContext.runAnimationGroup({ ctx in

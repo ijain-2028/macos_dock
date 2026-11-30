@@ -79,6 +79,7 @@ public enum AgentKit {
         `tint` (hex), `cornerRadius`, `spacing`, `padding`, `labels` (hover|always|never), `indicator` (dot|bar|none).
         - **behavior:** `position` (bottom|left|right), `autohide` (fullscreenOnly = always visible and pushes \
         windows aside, but hides over full-screen apps; never; always), `pushWindows`, `showRunningApps`, \
+        `runningAppsDisplay` (stack = unpinned running apps collected in one stack tile, inline = one tile each), \
         `bounceOnLaunch`, `screen` (primary|pointer).
         - `symbol` and `tint` on a profile give the switcher its look. Use SF Symbol names, e.g. `briefcase.fill`, \
         `house.fill`, `gamecontroller.fill`, `music.note`, `paintbrush.fill`, `terminal.fill`, `book.fill`, `moon.fill`.

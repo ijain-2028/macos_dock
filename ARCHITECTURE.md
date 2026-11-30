@@ -96,8 +96,10 @@ another display.
 
 ## 5. The bar, tiles and magnification (`Dock/DockBarView.swift`, `Dock/DockLayout.swift`)
 
-`DockLayout.tiles` expands the profile's items into visible tiles, inserting running-but-unpinned
-apps at the `runningApps` placeholder.
+`DockLayout.tiles` expands the profile's items into visible tiles. Running-but-unpinned apps go
+at the `runningApps` placeholder, either as one `.runningStack` tile (`behavior.runningAppsDisplay
+= stack`, the default) or as one tile each (`inline`). The stack opens through the same
+`StackPanelController` as folder stacks, with `RunningAppsStackView` as its content.
 
 Magnification is a cosine bump around the pointer (`Magnification.scale`). Each tile's width is
 `baseExtent × scale`. Its height stays one icon, so the scaled icon overflows *upwards* out of

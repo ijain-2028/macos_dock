@@ -23,6 +23,14 @@ final class ConfigDecodingTests: XCTestCase {
         XCTAssertEqual(config.profiles[0].items[0].id, "com.apple.Safari")
     }
 
+    func testRunningAppsDisplayDefaultsToStackAndRoundTrips() throws {
+        let json = #"{"profiles":[{"name":"A","items":[]},{"name":"B","items":[],"behavior":{"runningAppsDisplay":"inline"}}]}"#
+        let config = try ConfigCodec.decode(Data(json.utf8))
+        XCTAssertEqual(config.profiles[0].behavior.runningAppsDisplay, .stack)
+        XCTAssertEqual(config.profiles[1].behavior.runningAppsDisplay, .inline)
+        XCTAssertEqual(try ConfigCodec.decode(try ConfigCodec.encode(config)), config)
+    }
+
     func testDuplicateItemIdsAreMadeUnique() throws {
         let json = #"{"profiles":[{"name":"A","items":[{"type":"separator"},{"type":"separator"},{"type":"separator"}]}]}"#
         let ids = try ConfigCodec.decode(Data(json.utf8)).profiles[0].items.map(\.id)

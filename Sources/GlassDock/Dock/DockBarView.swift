@@ -142,6 +142,13 @@ struct DockTileView: View {
             iconButton(image: app.url.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSImage(), size: main,
                        bundleId: app.bundleId, isRunning: true) { DockActions.activate(app) }
 
+        case .runningStack(let apps):
+            Button { model.openRunningStack(screenRect) } label: {
+                RunningStackTile(apps: apps, size: main)
+                    .overlay(alignment: indicatorAlignment) { runningIndicator(isRunning: true) }
+            }
+            .buttonStyle(DockPressStyle())
+
         case .item(let item):
             switch item.content {
             case .app(let appItem):
@@ -274,6 +281,7 @@ struct DockTileView: View {
     private var label: String? {
         switch tile.kind {
         case .running(let app): return app.name
+        case .runningStack(let apps): return "Open Apps (\(apps.count))"
         case .item(let item):
             switch item.content {
             case .app(let a): return a.label ?? IconCache.appName(bundleId: a.bundleId)
@@ -387,6 +395,8 @@ struct TileDropDelegate: DropDelegate {
             switch tile.kind {
             case .running(let app):
                 if let bid = app.bundleId { DockActions.open(files: urls, withBundleId: bid) }
+            case .runningStack:
+                break
             case .item(let item):
                 switch item.content {
                 case .app(let a): DockActions.open(files: urls, withBundleId: a.bundleId)
@@ -402,6 +412,7 @@ struct TileDropDelegate: DropDelegate {
     private var acceptsFiles: Bool {
         switch tile.kind {
         case .running: return true
+        case .runningStack: return false
         case .item(let item):
             switch item.content {
             case .app, .folder, .trash: return true

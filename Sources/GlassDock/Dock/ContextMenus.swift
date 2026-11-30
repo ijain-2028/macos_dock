@@ -11,6 +11,17 @@ struct TileContextMenu: View {
         switch tile.kind {
         case .running(let app):
             appMenu(bundleId: app.bundleId, pid: app.id, pinnedItemId: nil)
+        case .runningStack(let apps):
+            ForEach(apps) { app in
+                Button { DockActions.activate(app) } label: {
+                    Label { Text(app.name) } icon: { Image(nsImage: app.url.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSImage()) }
+                }
+            }
+            Divider()
+            Button("Keep All in Dock") { apps.compactMap(\.bundleId).forEach { model.pin(bundleId: $0) } }
+            Button("Hide All") { apps.compactMap(\.bundleId).forEach { DockActions.hide(bundleId: $0) } }
+            Divider()
+            RunningAppsDisplayPicker()
         case .item(let item):
             switch item.content {
             case .app(let a):
@@ -175,6 +186,7 @@ struct BarContextMenu: View {
             Text("Left").tag(DockPosition.left)
             Text("Right").tag(DockPosition.right)
         }
+        RunningAppsDisplayPicker()
         Picker("Hiding", selection: Binding(
             get: { model.activeProfile.behavior.autohide },
             set: { v in model.store.updateActiveProfile { $0.behavior.autohide = v } }
@@ -204,6 +216,25 @@ struct ProfilesMenuItems: View {
             .keyboardShortcut(index < 9
                 ? KeyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: [.control, .option, .command])
                 : nil)
+        }
+    }
+}
+
+/// "Stack vs side by side" for unpinned running apps, used in a couple of menus.
+struct RunningAppsDisplayPicker: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Picker("Open Apps", selection: Binding(
+            get: { model.activeProfile.behavior.runningAppsDisplay },
+            set: { v in
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) {
+                    model.store.updateActiveProfile { $0.behavior.runningAppsDisplay = v }
+                }
+            }
+        )) {
+            Text("In a Stack").tag(RunningAppsDisplay.stack)
+            Text("Side by Side").tag(RunningAppsDisplay.inline)
         }
     }
 }

@@ -284,7 +284,7 @@ struct ItemRow: View {
         case .url(let l): l.url
         case .widget(let w): w.style.rawValue
         case .spacer(let s): s.size.map { "\(Int($0)) pt" } ?? "auto"
-        case .runningApps: "Unpinned running apps appear here"
+        case .runningApps: "Unpinned running apps appear here (as a stack or side by side)"
         case .profileSwitcher: "Click to cycle, right-click for the list"
         default: item.id
         }

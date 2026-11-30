@@ -140,25 +140,35 @@ struct CPUWidget: View {
     let style: WidgetStyle
     let size: CGFloat
 
+    /// A ring gauge like the RAM widget. Expanded adds the number, a label and a recent-history sparkline.
     var body: some View {
         let s = model.stats
         Button { DockActions.openActivityMonitor() } label: {
-            VStack(alignment: style == .compact ? .center : .leading, spacing: size * 0.04) {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("CPU").font(.system(size: size * 0.15, weight: .semibold)).foregroundStyle(.secondary)
-                    Text("\(Int((s.cpu * 100).rounded()))%")
-                        .font(.system(size: size * (style == .compact ? 0.2 : 0.24), weight: .bold, design: .rounded))
+            HStack(spacing: size * 0.1) {
+                ZStack {
+                    RingGauge(value: s.cpu, color: loadColor(s.cpu), lineWidth: size * 0.075)
+                    Text(style == .compact ? "\(Int((s.cpu * 100).rounded()))" : "CPU")
+                        .font(.system(size: size * 0.17, weight: .bold, design: .rounded))
                         .contentTransition(.numericText())
                 }
-                ZStack {
-                    // Filled area under the line, then the line itself.
-                    Sparkline(values: s.cpuHistory)
-                        .stroke(loadColor(s.cpu).gradient, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                .frame(width: size * (style == .compact ? 0.62 : 0.6), height: size * (style == .compact ? 0.62 : 0.6))
+                .overlay(alignment: .bottom) {
+                    if style == .compact {
+                        Text("CPU").font(.system(size: size * 0.11, weight: .semibold)).foregroundStyle(.secondary).offset(y: size * 0.16)
+                    }
                 }
-                .frame(height: size * 0.3)
-                .padding(.horizontal, size * 0.04)
+                if style == .expanded {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(Int((s.cpu * 100).rounded()))%")
+                            .font(.system(size: size * 0.22, weight: .bold, design: .rounded))
+                            .contentTransition(.numericText())
+                        Sparkline(values: s.cpuHistory)
+                            .stroke(loadColor(s.cpu).gradient, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round))
+                            .frame(width: size * 0.62, height: size * 0.18)
+                    }
+                }
             }
-            .padding(size * 0.1)
+            .offset(y: style == .compact ? -size * 0.05 : 0)
             .animation(.easeInOut(duration: 0.4), value: s.cpu)
         }
         .buttonStyle(DockPressStyle())

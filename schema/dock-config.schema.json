@@ -69,6 +69,7 @@
         "autohide": { "enum": ["fullscreenOnly", "never", "always"], "default": "fullscreenOnly", "description": "fullscreenOnly = always visible (windows are pushed aside) except over full-screen apps, where it reveals at the screen edge. never = always visible. always = hidden until the pointer touches the edge." },
         "pushWindows": { "type": "boolean", "default": true, "description": "Move/resize other windows so they don't sit under the dock." },
         "showRunningApps": { "type": "boolean", "default": true, "description": "Show running apps that aren't pinned, at the runningApps item (or after the last app)." },
+        "runningAppsDisplay": { "enum": ["stack", "inline"], "default": "stack", "description": "stack = all running-but-unpinned apps are collected into one stack tile that opens as a fan/grid. inline = each gets its own tile." },
         "bounceOnLaunch": { "type": "boolean", "default": true },
         "screen": { "enum": ["primary", "pointer"], "default": "primary", "description": "primary = the menu-bar screen. pointer = follows the pointer to other screens." }
       }

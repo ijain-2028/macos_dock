@@ -9,8 +9,10 @@ indicators, and a config that an AI agent can write for you.
 - **Profiles.** Each profile is its own dock with its own items, look and behaviour. Switch with
   the in-dock switcher, a two-finger swipe on the dock, ⌃⌥⌘←/→, ⌃⌥⌘1…9 or the menu bar.
 - **Stacks.** Downloads (or any folder) as a fan, grid or list, with QuickLook thumbnails. Drag
-  files out, drop files in.
-- **Indicators.** Now Playing (artwork and controls), battery, CPU (sparkline), RAM (ring) and a
+  files out, drop files in. Open apps that aren't pinned are gathered into one **Open Apps** stack,
+  so the dock doesn't grow and shift. Switch back to side-by-side tiles in Settings › Behavior or
+  by right-clicking the dock.
+- **Indicators.** Now Playing (artwork and controls), battery, CPU (ring, plus a sparkline when expanded), RAM (ring) and a
   clock. Each one is an ordinary dock item: place it, style it compact or expanded, or remove it.
 - **Agent configurable.** Download the Agent Kit, give it to any AI with a description of what you
   want, then import its reply. You get a preview, and your current config is backed up first.

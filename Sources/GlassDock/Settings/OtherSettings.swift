@@ -110,6 +110,12 @@ struct BehaviorSettings: View {
             }
             Section("Apps") {
                 Toggle("Show running apps that aren't pinned", isOn: $profile.behavior.showRunningApps)
+                Picker("Unpinned running apps", selection: $profile.behavior.runningAppsDisplay) {
+                    Text("In a stack").tag(RunningAppsDisplay.stack)
+                    Text("Side by side").tag(RunningAppsDisplay.inline)
+                }
+                .pickerStyle(.segmented)
+                .disabled(!profile.behavior.showRunningApps)
                 Toggle("Bounce apps while they launch", isOn: $profile.behavior.bounceOnLaunch)
             }
         }

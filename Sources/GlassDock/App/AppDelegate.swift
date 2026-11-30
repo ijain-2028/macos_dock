@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings = SettingsWindowController(model: model)
         model.openSettings = { [weak self] section in self?.settings.show(section: section) }
         model.openStack = { [weak self] folder, rect in self?.stacks.toggle(folder: folder, anchor: rect) }
+        model.openRunningStack = { [weak self] rect in self?.stacks.toggleRunningApps(anchor: rect) }
 
         // Start the live services.
         model.running.start()
