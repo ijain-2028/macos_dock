@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let model = AppModel()
         self.model = model
+        AppModel.shared = model
         stacks = StackPanelController(model: model)
         settings = SettingsWindowController(model: model)
         model.openSettings = { [weak self] section in self?.settings.show(section: section) }
@@ -26,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.running.start()
         model.stats.start(interval: model.config.global.statsInterval)
         model.battery.start()
+        model.trash.start()
         model.nowPlaying.start()
         model.fullscreen.start()
 
@@ -61,9 +63,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if trusted != self.model.isAccessibilityTrusted {
                     self.model.isAccessibilityTrusted = trusted
                     self.model.avoidance.restartIfNeeded()
+                    self.updateStatusIcon()
                 }
             }
         }
+
+        // A missing Accessibility grant silently breaks full-screen hiding, blocking the system Dock,
+        // window pushing and badges, so say so loudly (once per launch).
+        if UserDefaults.standard.bool(forKey: "OnboardingComplete") && !AX.isTrusted {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.warnAboutAccessibility() }
+        }
+    }
+
+    private func warnAboutAccessibility() {
+        guard !AX.isTrusted else { return }
+        let alert = NSAlert()
+        alert.messageText = "GlassDock needs Accessibility permission"
+        alert.informativeText = """
+        Without it, GlassDock can't hide over full-screen apps, keep the macOS Dock from appearing there, \
+        move windows out of its way, or show badges.
+
+        If GlassDock is already listed in Privacy & Security › Accessibility, that entry probably \
+        belongs to an older build. Remove it with the − button, then add GlassDock again (or turn it \
+        back on when prompted).
+        """
+        alert.addButton(withTitle: "Open Accessibility Settings")
+        alert.addButton(withTitle: "Later")
+        NSApp.activate()
+        if alert.runModal() == .alertFirstButtonReturn {
+            AX.requestTrust()
+            AX.openAccessibilitySettings()
+        }
+    }
+
+    /// The menu bar icon shows a warning while Accessibility is missing.
+    private func updateStatusIcon() {
+        let symbol = model.isAccessibilityTrusted ? "dock.rectangle" : "exclamationmark.triangle"
+        statusItem?.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "GlassDock")
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -119,11 +155,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         guard statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "GlassDock")
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu
         statusItem = item
+        updateStatusIcon()
     }
 
     // MARK: - Onboarding
@@ -144,6 +180,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 extension AppDelegate: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        if !AX.isTrusted {
+            menu.addItem(withTitle: "⚠︎ Accessibility permission needed…", action: #selector(fixAccessibility), keyEquivalent: "").target = self
+            menu.addItem(.separator())
+        }
         let header = NSMenuItem(title: "Profiles", action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
@@ -171,6 +211,7 @@ extension AppDelegate: NSMenuDelegate {
     }
 
     @objc private func openSettings() { settings.show(section: nil) }
+    @objc private func fixAccessibility() { AX.requestTrust(); AX.openAccessibilitySettings() }
     @objc private func openAgent() { settings.show(section: .agent) }
 
     @objc private func toggleSystemDock() {

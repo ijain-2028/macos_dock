@@ -22,7 +22,7 @@ extension DockConfig {
             items: apps.map { DockItem.app($0) } + [
                 .runningApps,
                 .separator,
-                .folder("~/Downloads", display: .auto, sort: .dateAdded),
+                .folder("~/Downloads", display: .fan, sort: .dateAdded),
                 .widget(.nowPlaying),
                 .widget(.battery),
                 .widget(.cpu),

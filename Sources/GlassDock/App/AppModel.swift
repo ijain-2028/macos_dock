@@ -19,6 +19,10 @@ final class AppModel {
     let badges = DockBadgeReader()
     let fullscreen = FullscreenDetector()
     let stacks = FolderStackRegistry()
+    let trash = TrashState()
+
+    /// The app's single model, for the few non-view helpers (like DockActions) that need it.
+    static weak var shared: AppModel?
     let systemDock = SystemDockController()
     @ObservationIgnored let avoidance = WindowAvoidanceManager()
 

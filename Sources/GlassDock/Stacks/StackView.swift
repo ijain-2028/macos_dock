@@ -121,11 +121,12 @@ struct StackView: View {
     }
 
     private var openInFinderButton: some View {
-        Button {
+        let hidden = display == .fan ? max(0, stack.entries.count - 10) : 0
+        return Button {
             DockActions.open(path: folder.expandedPath)
             dismiss()
         } label: {
-            Label("Open in Finder", systemImage: "arrow.up.forward.app")
+            Label(hidden > 0 ? "Open in Finder (\(hidden) more)" : "Open in Finder", systemImage: "arrow.up.forward.app")
                 .font(.system(size: 12, weight: .medium))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)

@@ -76,6 +76,22 @@ final class MigrationTests: XCTestCase {
         XCTAssertEqual(try ConfigCodec.decode(Data(json.utf8)).profiles.count, 2)
     }
 
+    func testV1FolderStacksMigrateToFolderIcon() throws {
+        let json = #"{"schemaVersion":1,"profiles":[{"name":"A","items":[{"type":"folder","path":"~/Downloads","preview":"stack"},{"type":"folder","path":"~/Documents"}]}]}"#
+        let config = try ConfigCodec.decode(Data(json.utf8))
+        XCTAssertEqual(config.schemaVersion, 2)
+        for item in config.profiles[0].items {
+            guard case .folder(let f) = item.content else { return XCTFail("expected folder") }
+            XCTAssertEqual(f.preview, .icon)
+        }
+    }
+
+    func testV2KeepsExplicitStackPreview() throws {
+        let json = #"{"schemaVersion":2,"profiles":[{"name":"A","items":[{"type":"folder","path":"~/Downloads","preview":"stack"}]}]}"#
+        guard case .folder(let f) = try ConfigCodec.decode(Data(json.utf8)).profiles[0].items[0].content else { return XCTFail() }
+        XCTAssertEqual(f.preview, .stack)
+    }
+
     func testNewerVersionIsRejected() {
         let json = #"{"schemaVersion":99,"profiles":[]}"#
         XCTAssertThrowsError(try ConfigCodec.decode(Data(json.utf8))) { error in

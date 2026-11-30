@@ -13,7 +13,7 @@ public enum Embedded {
   "required": ["profiles"],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "type": "integer", "const": 1, "description": "Always 1 for this version of GlassDock." },
+    "schemaVersion": { "type": "integer", "enum": [1, 2], "description": "Use 2. (Version 1 configs are still accepted and upgraded automatically.)" },
     "activeProfileId": { "type": "string", "description": "id of the profile shown when the config is applied. Defaults to the first profile." },
     "global": { "$ref": "#/definitions/global" },
     "profiles": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/profile" } }
@@ -111,9 +111,9 @@ public enum Embedded {
               "id": { "$ref": "#/definitions/id" },
               "path": { "type": "string", "minLength": 1, "description": "Absolute or ~/ path, e.g. ~/Downloads." },
               "label": { "type": "string" },
-              "display": { "enum": ["auto", "fan", "grid", "list"], "default": "auto", "description": "auto = fan for 10 or fewer items, grid otherwise." },
+              "display": { "enum": ["auto", "fan", "grid", "list"], "default": "auto", "description": "auto = fan on a bottom dock (newest 10 items), grid on side docks." },
               "sort": { "enum": ["dateAdded", "dateModified", "name", "kind"], "default": "dateAdded" },
-              "preview": { "enum": ["stack", "icon"], "default": "stack", "description": "stack = newest files piled up, icon = the folder icon." },
+              "preview": { "enum": ["stack", "icon"], "default": "icon", "description": "icon = the folder's own icon (e.g. the Downloads arrow), stack = newest files piled up." },
               "maxItems": { "type": "integer", "minimum": 1, "maximum": 500, "default": 40 }
             }
           }
@@ -172,7 +172,7 @@ public enum Embedded {
     public static let examples: [(name: String, json: String)] = [
         (name: "creator-studio.json", json: #"""
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "activeProfileId": "studio",
   "profiles": [
     {
@@ -218,7 +218,7 @@ public enum Embedded {
 """#),
         (name: "minimal-left.json", json: #"""
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "profiles": [
     {
       "name": "Minimal",
@@ -240,7 +240,7 @@ public enum Embedded {
 """#),
         (name: "work-and-play.json", json: #"""
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "activeProfileId": "work",
   "global": {
     "hideSystemDock": true,

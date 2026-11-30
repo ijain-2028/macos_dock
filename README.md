@@ -49,17 +49,14 @@ swift test
 
 ### Keeping the Accessibility permission across rebuilds
 
-macOS ties the Accessibility permission to the app's code signature. An ad-hoc signature (the
-default) changes on every build, so you may need to re-tick GlassDock in System Settings › Privacy
-& Security › Accessibility after rebuilding. To avoid that:
+macOS normally ties the Accessibility permission of an ad-hoc-signed app to that exact build.
+`scripts/bundle.sh` signs with a designated requirement that names only the bundle id
+(`dev.glassdock.GlassDock`), so rebuilds keep the permission. If you granted Accessibility to a
+build from before this change, remove GlassDock from System Settings › Privacy & Security ›
+Accessibility and add it again **once**. GlassDock warns you (alert, ⚠︎ menu bar icon) whenever the
+permission is missing.
 
-1. Open **Keychain Access** › Certificate Assistant › Create a Certificate…
-2. Name it `GlassDock Dev`, set Identity Type to Self-Signed Root and Certificate Type to Code Signing.
-3. Build with:
-
-   ```bash
-   SIGN_IDENTITY="GlassDock Dev" scripts/bundle.sh
-   ```
+To sign with a real certificate instead, use `SIGN_IDENTITY="Your Cert Name" scripts/bundle.sh`.
 
 ### Install
 

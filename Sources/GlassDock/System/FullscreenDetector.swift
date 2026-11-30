@@ -14,8 +14,9 @@ import Observation
 ///  2. Window list: a normal-level window of the frontmost app spans the screen's full width and
 ///     nearly all of its height. "Nearly", because on notched MacBooks full-screen windows usually
 ///     stop below the camera housing, so an exact-size match fails.
-///  3. Menu bar: in a full-screen space the menu bar is hidden until the pointer reaches the top,
-///     so the screen's `visibleFrame` top equals its frame top. This is used only to confirm check 2.
+///  3. Menu bar: in a full-screen space the menu bar window is off screen (until the pointer reaches
+///     the top), so the window list has no "Menubar" window on that display. This is used only to
+///     confirm check 2, which stops zoomed (non-full-screen) windows from counting.
 @MainActor
 @Observable
 final class FullscreenDetector {
@@ -65,13 +66,24 @@ final class FullscreenDetector {
         if AX.isTrusted {
             for window in AX.windows(pid: front.processIdentifier) where AX.isFullScreen(window) {
                 if let frame = AX.frame(window), !frame.intersects(screenAX) { continue }   // other display
-                return (true, "\(name) reports a full-screen window (Accessibility)")
+                return (true, "\(name) reports a full-screen window · Accessibility: granted")
             }
         }
 
         // 2. + 3. Window list, confirmed by the hidden menu bar
-        if let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] {
-            let menuBarHidden = screen.visibleFrame.maxY >= screen.frame.maxY - 1
+        if let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] {
+            let menuBarLevel = Int(CGWindowLevelForKey(.mainMenuWindow))
+            // Identify the menu bar by owner, level and shape, not by window name: other apps'
+            // window names are only readable with Screen Recording permission.
+            let menuBarVisible = list.contains { info in
+                guard (info[kCGWindowOwnerName as String] as? String) == "Window Server",
+                      (info[kCGWindowLayer as String] as? Int) == menuBarLevel,
+                      let d = info[kCGWindowBounds as String] as? [String: Any],
+                      let b = CGRect(dictionaryRepresentation: d as CFDictionary) else { return false }
+                return abs(b.minY - screenAX.minY) < 2 && b.height < 80 && b.width >= screenAX.width - 1
+                    && abs(b.minX - screenAX.minX) < 2
+            }
+            let menuBarHidden = !menuBarVisible
             for info in list {
                 guard (info[kCGWindowOwnerPID as String] as? pid_t) == front.processIdentifier,
                       (info[kCGWindowLayer as String] as? Int) == 0,
@@ -80,11 +92,12 @@ final class FullscreenDetector {
                 let coversWidth = abs(bounds.minX - screenAX.minX) < 1 && abs(bounds.width - screenAX.width) < 1
                 let coversHeight = bounds.height >= screenAX.height * 0.9 && abs(bounds.maxY - screenAX.maxY) < 1
                 if coversWidth && coversHeight && menuBarHidden {
-                    return (true, "\(name) has a window covering the screen with the menu bar hidden")
+                    return (true, "\(name) has a window covering the screen with the menu bar hidden · Accessibility: \(AX.isTrusted ? "granted" : "MISSING")")
                 }
             }
         }
 
-        return (false, AX.isTrusted ? "\(name) isn't full screen" : "\(name) isn't full screen (Accessibility not granted, using window list only)")
+        return (false, AX.isTrusted ? "\(name) isn't full screen · Accessibility: granted"
+                                    : "\(name) isn't full screen · Accessibility: MISSING (using the window list only)")
     }
 }

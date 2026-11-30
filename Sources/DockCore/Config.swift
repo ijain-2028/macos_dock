@@ -18,7 +18,7 @@ import Foundation
 public enum DockSchema {
     /// Bump this when the JSON format changes in a non-backwards-compatible way, and add a
     /// migration step in `ConfigMigrator`.
-    public static let currentVersion = 1
+    public static let currentVersion = 2
 }
 
 // MARK: - Root
@@ -312,12 +312,12 @@ public struct FolderItem: Codable, Equatable, Sendable {
     public var label: String?
     public var display: FolderDisplay = .auto
     public var sort: FolderSort = .dateAdded
-    public var preview: FolderPreview = .stack
+    public var preview: FolderPreview = .icon
     /// Maximum number of entries shown in the popup.
     public var maxItems: Int = 40
 
     public init(path: String, label: String? = nil, display: FolderDisplay = .auto, sort: FolderSort = .dateAdded,
-                preview: FolderPreview = .stack, maxItems: Int = 40) {
+                preview: FolderPreview = .icon, maxItems: Int = 40) {
         self.path = path; self.label = label; self.display = display; self.sort = sort
         self.preview = preview; self.maxItems = maxItems
     }
@@ -330,7 +330,7 @@ public struct FolderItem: Codable, Equatable, Sendable {
         label = try c.decodeIfPresent(String.self, forKey: .label)
         display = try c.value(.display, .auto)
         sort = try c.value(.sort, .dateAdded)
-        preview = try c.value(.preview, .stack)
+        preview = try c.value(.preview, .icon)
         maxItems = try c.value(.maxItems, 40)
     }
 

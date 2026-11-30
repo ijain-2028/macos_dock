@@ -43,11 +43,34 @@ public enum ConfigMigrator {
         return obj
     }
 
-    /// One migration step per schema version. There's only v1 so far; when v2 arrives:
-    /// `case 1: obj = renameSomething(obj)`.
+    /// One migration step per schema version: `step(from: 1, ...)` turns a v1 config into v2.
     static func step(from version: Int, _ obj: [String: Any]) -> [String: Any] {
         switch version {
-        default: return obj
+        case 1:
+            // v2: folder stacks show the folder's own icon by default (Downloads arrow, etc.)
+            // instead of a pile of the newest files. Configs saved by v1 wrote "stack" explicitly,
+            // so switch those over.
+            return mapFolderItems(obj) { item in
+                var item = item
+                if (item["preview"] as? String ?? "stack") == "stack" { item["preview"] = "icon" }
+                return item
+            }
+        default:
+            return obj
         }
+    }
+
+    /// Applies `transform` to every `{"type": "folder"}` item in every profile.
+    static func mapFolderItems(_ obj: [String: Any], _ transform: ([String: Any]) -> [String: Any]) -> [String: Any] {
+        var obj = obj
+        guard let profiles = obj["profiles"] as? [[String: Any]] else { return obj }
+        obj["profiles"] = profiles.map { profile -> [String: Any] in
+            var profile = profile
+            if let items = profile["items"] as? [[String: Any]] {
+                profile["items"] = items.map { ($0["type"] as? String) == "folder" ? transform($0) : $0 }
+            }
+            return profile
+        }
+        return obj
     }
 }

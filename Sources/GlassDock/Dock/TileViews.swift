@@ -105,26 +105,24 @@ struct ProfileSwitcherTile: View {
     var body: some View {
         let profile = model.activeProfile
         let profiles = model.config.profiles
-        let tint = profile.effectiveTint ?? .accentColor
+        // Same translucent card as the indicator widgets, so it reads as glass on the bar.
+        // The symbol carries the profile's tint (or plain primary when it has none).
         VStack(spacing: size * 0.06) {
             Image(systemName: profile.symbol)
-                .font(.system(size: size * 0.36, weight: .semibold))
-                .foregroundStyle(.white)
+                .font(.system(size: size * 0.34, weight: .semibold))
+                .foregroundStyle(profile.effectiveTint.map { AnyShapeStyle($0.gradient) } ?? AnyShapeStyle(.primary))
                 .contentTransition(.symbolEffect(.replace))
                 .id(profile.symbol)
             HStack(spacing: size * 0.05) {
                 ForEach(profiles) { p in
                     Circle()
-                        .fill(.white.opacity(p.id == profile.id ? 1 : 0.4))
+                        .fill(.primary.opacity(p.id == profile.id ? 0.85 : 0.25))
                         .frame(width: size * 0.07, height: size * 0.07)
                 }
             }
         }
-        .frame(width: size * 0.86, height: size * 0.86)
-        .background(tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous).strokeBorder(.white.opacity(0.25), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
         .frame(width: size, height: size)
+        .background(WidgetCard(cornerRadius: size * 0.24))
         .animation(.spring(response: 0.4, dampingFraction: 0.7), value: profile.id)
     }
 }

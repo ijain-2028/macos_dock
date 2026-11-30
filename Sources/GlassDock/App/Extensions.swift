@@ -69,6 +69,13 @@ enum IconCache {
         return image
     }
 
+    /// The system Trash icons (the same ones the macOS Dock uses).
+    static func trashIcon(full: Bool) -> NSImage {
+        NSImage(named: full ? NSImage.trashFullName : NSImage.trashEmptyName)
+            ?? NSImage(systemSymbolName: full ? "trash.fill" : "trash", accessibilityDescription: "Trash")
+            ?? NSImage()
+    }
+
     static func appName(bundleId: String) -> String {
         if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleId) {
             return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")

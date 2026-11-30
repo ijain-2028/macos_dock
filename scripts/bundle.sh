@@ -48,9 +48,16 @@ if [[ "$WITH_NOWPLAYING" == 1 ]]; then
   fi
 fi
 
-IDENTITY="${SIGN_IDENTITY:--}"
-echo "==> Signing (identity: $IDENTITY)"
-codesign --force --deep --sign "$IDENTITY" "$APP"
+if [[ -n "${SIGN_IDENTITY:-}" ]]; then
+  echo "==> Signing with \"$SIGN_IDENTITY\""
+  codesign --force --deep --sign "$SIGN_IDENTITY" "$APP"
+else
+  # Ad-hoc signing normally ties macOS privacy permissions (Accessibility!) to the binary's hash,
+  # so every rebuild silently loses them. An explicit designated requirement that names only the
+  # bundle id makes TCC recognise every build as the same app.
+  echo "==> Signing ad-hoc (stable identity: dev.glassdock.GlassDock)"
+  codesign --force --deep --sign - -r='designated => identifier "dev.glassdock.GlassDock"' "$APP"
+fi
 
 echo "==> Done: $APP"
 echo "    Run it:    open $APP"

@@ -248,7 +248,7 @@ struct ItemRow: View {
         case .profileSwitcher: Image(systemName: "square.stack.3d.up.fill")
         case .separator: Image(systemName: "line.diagonal")
         case .spacer: Image(systemName: "arrow.left.and.right")
-        case .trash: Image(nsImage: IconCache.icon(path: DockActions.trashURL.path)).resizable()
+        case .trash: Image(nsImage: IconCache.trashIcon(full: false)).resizable()
         case .runningApps: Image(systemName: "app.badge.checkmark")
         }
     }

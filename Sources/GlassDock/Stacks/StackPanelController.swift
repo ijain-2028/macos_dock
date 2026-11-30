@@ -26,9 +26,13 @@ final class StackPanelController {
 
         let stack = model.stacks.model(for: folder)
         let position = model.activeProfile.behavior.position
-        let display: FolderDisplay = folder.display == .auto
-            ? autoDisplay(count: stack.entries.count, position: position)
-            : (folder.display == .fan && position != .bottom ? .list : folder.display)
+        // Folders: "auto" means a fan on a bottom dock (newest 10, plus "Open in Finder"), like the
+        // system Dock's Downloads stack, and a grid on side docks, where a fan doesn't fit.
+        let display: FolderDisplay = switch folder.display {
+        case .auto: position == .bottom ? .fan : .grid
+        case .fan: position == .bottom ? .fan : .list
+        default: folder.display
+        }
         let view = StackView(folder: folder, stack: stack, display: display, edge: position) { [weak self] in self?.close() }
         present(key: key, display: display, count: stack.entries.count, anchor: anchor, content: AnyView(view))
     }

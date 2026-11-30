@@ -183,7 +183,7 @@ struct DockTileView: View {
 
             case .trash:
                 Button { DockActions.openTrash() } label: {
-                    Image(nsImage: IconCache.icon(path: DockActions.trashURL.path))
+                    Image(nsImage: IconCache.trashIcon(full: model.trash.isFull))
                         .resizable()
                         .interpolation(.high)
                         .frame(width: main, height: main)
