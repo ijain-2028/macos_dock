@@ -8,6 +8,8 @@ struct DockRootView: View {
     /// Tells the window controller when the pointer enters or leaves (so it can grow the window
     /// to make room for magnified icons, and auto-hide when the pointer leaves).
     let onHoverChange: (Bool) -> Void
+    /// Reports the bar's laid-out size so the AppKit glass behind it can match.
+    let onBarSize: (CGSize) -> Void
 
     @State private var pointer: CGFloat?
 
@@ -16,10 +18,10 @@ struct DockRootView: View {
         let position = profile.behavior.position
 
         GeometryReader { geo in
-            // No GlassEffectContainer here: it merges all glass into one layer, which drew the bar's
-            // glass on top of the icons and blended the hover labels into the bar.
+            // The bar's glass is drawn by AppKit underneath this view (see DockContentView).
             ZStack {
                 DockBarView(profile: profile, pointer: pointer)
+                    .onGeometryChange(for: CGSize.self) { $0.size } action: { onBarSize($0) }
                     .overlay(alignment: hudAlignment(position)) {
                         if model.showProfileHUD {
                             ProfileHUD()

@@ -59,7 +59,16 @@ final class StackPanelController {
             .environment(model)
         let host = FirstMouseHostingView(rootView: root)
         host.sizingOptions = []
-        panel.contentView = host
+        if display == .fan {
+            panel.contentView = host            // fans float with no background
+        } else {
+            // Grids and lists sit on a Liquid Glass panel. NSGlassEffectView draws its
+            // contentView on top of the glass.
+            let glass = NSGlassEffectView()
+            glass.cornerRadius = 22
+            glass.contentView = host
+            panel.contentView = glass
+        }
         panel.orderFrontRegardless()
         self.panel = panel
         currentPath = folder.expandedPath

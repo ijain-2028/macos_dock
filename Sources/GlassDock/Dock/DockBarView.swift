@@ -47,9 +47,9 @@ struct DockBarView: View {
             removal: .offset(x: isVertical ? 0 : -slide, y: isVertical ? -slide : 0).combined(with: .opacity)
         ))
         .padding(a.padding)
-        // Glass applied *to the content itself* renders behind that content. (Putting it on a
-        // separate background view inside a GlassEffectContainer made it draw over the icons.)
-        .glassEffect(glass, in: RoundedRectangle(cornerRadius: DockMetrics.cornerRadius(a), style: .continuous))
+        // The glass slab is an NSGlassEffectView *behind* this view (DockContentView).
+        // contentShape keeps the empty parts of the bar clickable for the context menu and drops.
+        .contentShape(RoundedRectangle(cornerRadius: DockMetrics.cornerRadius(a), style: .continuous))
         // Pointer-driven magnification uses a quick, slightly bouncy spring for a fluid feel.
         .animation(.interpolatingSpring(stiffness: 420, damping: 32), value: pointer)
         .animation(.spring(response: 0.35, dampingFraction: 0.8), value: tiles.map(\.id))
@@ -66,11 +66,6 @@ struct DockBarView: View {
         switch position { case .bottom: .bottom; case .left: .leading; case .right: .trailing }
     }
 
-    private var glass: Glass {
-        var g: Glass = a.glass == .clear ? .clear : .regular
-        if let tint = profile.effectiveTint { g = g.tint(tint.opacity(0.35)) }
-        return g
-    }
 
     private func hoveredIndex(extents: [CGFloat]) -> Int? {
         guard let pointer else { return nil }
@@ -267,7 +262,8 @@ struct DockTileView: View {
                 .fixedSize()
                 .padding(.horizontal, a.labels == .always ? 6 : 10)
                 .padding(.vertical, a.labels == .always ? 2 : 5)
-                .glassEffect(.regular, in: .capsule)
+                .background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(.white.opacity(0.15), lineWidth: 0.5))
                 .offset(x: position == .left ? icon + max(0, lift) + 14 : position == .right ? -(icon + max(0, lift) + 14) : 0,
                         y: position == .bottom ? -(max(0, lift) + (a.labels == .always ? 18 : 40)) : 0)
                 .allowsHitTesting(false)

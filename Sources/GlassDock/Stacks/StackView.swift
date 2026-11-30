@@ -123,8 +123,7 @@ struct StackView: View {
             openInFinderButton.padding(.bottom, 12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .padding(4)
+        // The glass behind grids and lists is an NSGlassEffectView set up by StackPanelController.
     }
 
     private var openInFinderButton: some View {
@@ -138,7 +137,8 @@ struct StackView: View {
                 .padding(.vertical, 6)
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.15), lineWidth: 0.5))
     }
 }
 
@@ -181,7 +181,8 @@ private struct FanRow: View {
                 .frame(maxWidth: 240, alignment: .trailing)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
-                .glassEffect(hover ? Glass.regular.tint(Color.accentColor.opacity(0.6)) : Glass.regular, in: .capsule)
+                .background(hover ? AnyShapeStyle(Color.accentColor.opacity(0.85)) : AnyShapeStyle(.regularMaterial), in: Capsule())
+                .foregroundStyle(hover ? .white : .primary)
             Image(nsImage: entry.thumbnail ?? entry.icon)
                 .resizable()
                 .aspectRatio(contentMode: .fit)

@@ -42,10 +42,10 @@ struct LinkTileView: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
-            .fill(.clear)
+            .fill((tint ?? .accentColor).gradient)
+            .overlay(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous).strokeBorder(.white.opacity(0.25), lineWidth: 0.5))
             .frame(width: size * 0.86, height: size * 0.86)
-            .glassEffect(.regular.tint((tint ?? .accentColor).opacity(0.55)),
-                         in: RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+            .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
             .overlay {
                 Image(systemName: link.symbol ?? "globe")
                     .font(.system(size: size * 0.42, weight: .semibold))
@@ -80,7 +80,9 @@ struct ProfileSwitcherTile: View {
             }
         }
         .frame(width: size * 0.86, height: size * 0.86)
-        .glassEffect(.regular.tint(tint.opacity(0.7)).interactive(), in: RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+        .background(tint.gradient, in: RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous).strokeBorder(.white.opacity(0.25), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
         .frame(width: size, height: size)
         .animation(.spring(response: 0.4, dampingFraction: 0.7), value: profile.id)
     }
@@ -106,7 +108,8 @@ struct ProfileHUD: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .glassEffect(.regular, in: .capsule)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(.white.opacity(0.15), lineWidth: 0.5))
         .animation(.spring(response: 0.35, dampingFraction: 0.75), value: profile.id)
     }
 }

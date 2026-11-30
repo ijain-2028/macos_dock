@@ -38,6 +38,7 @@ final class DockWindowController {
     private let model: AppModel
     let panel = DockPanel()
     private let edgeMonitor = EdgeRevealMonitor()
+    private var content: DockContentView!
 
     private var screen: NSScreen = NSScreen.screens.first ?? NSScreen.main!
     private var isHovering = false
@@ -56,11 +57,19 @@ final class DockWindowController {
 
     init(model: AppModel) {
         self.model = model
-        let root = DockRootView(onHoverChange: { [weak self] hovering in self?.setHovering(hovering) })
-            .environment(model)
+        // Build the views first, then hook up the bar-size callback (it needs `content`).
+        var reportSize: (CGSize) -> Void = { _ in }
+        let root = DockRootView(
+            onHoverChange: { [weak self] hovering in self?.setHovering(hovering) },
+            onBarSize: { size in reportSize(size) }
+        )
+        .environment(model)
         let host = FirstMouseHostingView(rootView: root)
         host.sizingOptions = []          // we size the window ourselves
-        panel.contentView = host
+        let content = DockContentView(host: host)
+        self.content = content
+        panel.contentView = content
+        reportSize = { [weak content] size in content?.setBarSize(size) }
 
         model.dockWindowFrame = { [weak self] in self?.panel.frame ?? .zero }
         model.fullscreen.screenProvider = { [weak self] in self?.screen }
@@ -105,6 +114,8 @@ final class DockWindowController {
     func update(force: Bool = false) {
         if behavior.screen == .primary, let primary = NSScreen.screens.first, primary != screen { screen = primary }
         edgeMonitor.edge = rectEdge
+        content.position = behavior.position
+        content.configure(appearance: profile.appearance, tint: profile.effectiveTint)
         updateReservation()
 
         let wantsShown = !shouldAutohide || isEdgeRevealed || isHovering || model.showProfileHUD
