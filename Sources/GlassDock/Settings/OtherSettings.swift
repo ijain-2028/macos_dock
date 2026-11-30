@@ -258,6 +258,8 @@ struct PermissionsSettings: View {
             Section("Full-screen detection") {
                 LabeledContent("Right now", value: model.fullscreen.isFullscreen ? "Full screen" : "Not full screen")
                 Text(model.fullscreen.reason).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                // Re-read whenever full-screen state changes (the guard itself isn't observable).
+                LabeledContent("System Dock blocker", value: model.fullscreen.isFullscreen ? model.edgeGuardStatus() : model.edgeGuardStatus())
             }
             Section("Now Playing source") {
                 LabeledContent("Using", value: model.nowPlaying.source.rawValue)

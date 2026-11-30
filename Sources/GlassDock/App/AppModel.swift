@@ -23,6 +23,8 @@ final class AppModel {
     let focus = FocusService()
     /// Bundle id of the app tile under the pointer (for scroll actions). Set by DockBarView.
     @ObservationIgnored var hoveredBundleId: String?
+    /// Status of the full-screen edge guard, for Settings. Provided by AppDelegate.
+    @ObservationIgnored var edgeGuardStatus: () -> String = { "Unknown" }
 
     /// The app's single model, for the few non-view helpers (like DockActions) that need it.
     static weak var shared: AppModel?

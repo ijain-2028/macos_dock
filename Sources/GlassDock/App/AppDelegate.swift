@@ -40,7 +40,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 && model.fullscreen.isFullscreen
         }
         edgeGuard.edge = { [weak self] in self?.model.systemDock.edge ?? .minY }
+        edgeGuard.screen = { [weak self] in self?.model.fullscreen.screenProvider() }
         edgeGuard.start()
+        model.edgeGuardStatus = { [weak self] in self?.edgeGuard.statusDescription ?? "Unknown" }
         if model.config.global.showBadges { model.badges.start() }
 
         dock = DockWindowController(model: model)
