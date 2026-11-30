@@ -133,6 +133,8 @@ struct GeneralSettings: View {
             Section("System Dock") {
                 Toggle("Hide the macOS Dock while GlassDock runs", isOn: $store.config.global.hideSystemDock)
                 Toggle("Restore the macOS Dock when quitting", isOn: $store.config.global.restoreSystemDockOnQuit)
+                Toggle("Block the macOS Dock over full-screen apps", isOn: $store.config.global.blockSystemDockInFullscreen)
+                    .help("macOS ignores the autohide delay in full screen. This keeps the pointer off the screen's last pixel row (corners excluded) so only GlassDock appears. Needs Accessibility.")
                 LabeledContent("macOS Dock is currently", value: model.systemDock.isSystemDockHidden ? "Hidden" : "Visible")
                 if let error = model.systemDock.lastError {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -225,6 +227,10 @@ struct PermissionsSettings: View {
             Section("Asked for automatically when needed") {
                 LabeledContent("Downloads / Documents / Desktop", value: "When a stack shows that folder")
                 LabeledContent("Automation (Music, Spotify, Finder)", value: "Now Playing fallback, Trash")
+            }
+            Section("Full-screen detection") {
+                LabeledContent("Right now", value: model.fullscreen.isFullscreen ? "Full screen" : "Not full screen")
+                Text(model.fullscreen.reason).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
             }
             Section("Now Playing source") {
                 LabeledContent("Using", value: model.nowPlaying.source.rawValue)

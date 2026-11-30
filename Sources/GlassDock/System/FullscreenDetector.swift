@@ -1,18 +1,27 @@
 import AppKit
 import Observation
 
-/// Publishes whether the frontmost app is full screen on a given screen.
+/// Publishes whether an app is full screen on the dock's screen.
 ///
 /// macOS has no single "a full-screen space is active" notification, so we combine:
 ///  * space changes and frontmost-app changes, which are the instant triggers, and
-///  * a light 1-second poll as a safety net (e.g. a video player entering full screen without a
+///  * a light polling timer as a safety net (e.g. a video player entering full screen without a
 ///    space change notification reaching us).
-/// The check itself asks the focused window for its `AXFullScreen` attribute, and falls back to
-/// "a normal-level window covers the whole screen" when Accessibility isn't granted.
+///
+/// Three independent checks; any one of them counts:
+///  1. Accessibility: *any* window of the frontmost app has `AXFullScreen` = true. Only checking the
+///     focused window misses apps whose focused element is a panel or sheet.
+///  2. Window list: a normal-level window of the frontmost app spans the screen's full width and
+///     nearly all of its height. "Nearly", because on notched MacBooks full-screen windows usually
+///     stop below the camera housing, so an exact-size match fails.
+///  3. Menu bar: in a full-screen space the menu bar is hidden until the pointer reaches the top,
+///     so the screen's `visibleFrame` top equals its frame top. This is used only to confirm check 2.
 @MainActor
 @Observable
 final class FullscreenDetector {
     private(set) var isFullscreen = false
+    /// Human-readable explanation of the last result (shown in Settings › Permissions for debugging).
+    private(set) var reason = "Not checked yet"
 
     @ObservationIgnored var screenProvider: () -> NSScreen? = { NSScreen.screens.first }
     @ObservationIgnored private var timer: Timer?
@@ -25,48 +34,57 @@ final class FullscreenDetector {
                 MainActor.assumeIsolated {
                     self?.check()
                     // Full-screen transitions animate for ~0.7 s; check again once they settle.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { self?.check() }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { self?.check() }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { self?.check() }
                 }
             })
         }
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.check() }
         }
         check()
     }
 
     func check() {
-        let value = computeIsFullscreen()
-        if value != isFullscreen { isFullscreen = value }
+        let (value, why) = compute()
+        if why != reason { reason = why }
+        if value != isFullscreen {
+            isFullscreen = value
+            NSLog("GlassDock: full screen = %@ (%@)", value ? "yes" : "no", why)
+        }
     }
 
-    private func computeIsFullscreen() -> Bool {
-        guard let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != getpid(),
-              let screen = screenProvider() else { return false }
+    private func compute() -> (Bool, String) {
+        guard let screen = screenProvider() else { return (false, "No screen") }
+        guard let front = NSWorkspace.shared.frontmostApplication else { return (false, "No frontmost app") }
+        if front.processIdentifier == getpid() { return (isFullscreen, "GlassDock is frontmost (keeping last state)") }
+        let name = front.localizedName ?? "frontmost app"
+        let screenAX = AX.axRect(fromScreenRect: screen.frame)
 
+        // 1. Accessibility
         if AX.isTrusted {
-            guard let window = AX.focusedWindow(pid: front.processIdentifier) else { return false }
-            guard AX.isFullScreen(window) else { return false }
-            // Only count it if the full-screen window is on the dock's screen.
-            if let frame = AX.frame(window) {
-                return frame.intersects(AX.axRect(fromScreenRect: screen.frame))
+            for window in AX.windows(pid: front.processIdentifier) where AX.isFullScreen(window) {
+                if let frame = AX.frame(window), !frame.intersects(screenAX) { continue }   // other display
+                return (true, "\(name) reports a full-screen window (Accessibility)")
             }
-            return true
         }
 
-        // Fallback without Accessibility: look for a layer-0 window of the frontmost app that
-        // covers the entire screen.
-        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] else { return false }
-        let target = AX.axRect(fromScreenRect: screen.frame)
-        for info in list {
-            guard (info[kCGWindowOwnerPID as String] as? pid_t) == front.processIdentifier,
-                  (info[kCGWindowLayer as String] as? Int) == 0,
-                  let boundsDict = info[kCGWindowBounds as String] as? [String: Any],
-                  let bounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary) else { continue }
-            if abs(bounds.width - target.width) < 1 && abs(bounds.height - target.height) < 1 && bounds.origin == target.origin {
-                return true
+        // 2. + 3. Window list, confirmed by the hidden menu bar
+        if let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] {
+            let menuBarHidden = screen.visibleFrame.maxY >= screen.frame.maxY - 1
+            for info in list {
+                guard (info[kCGWindowOwnerPID as String] as? pid_t) == front.processIdentifier,
+                      (info[kCGWindowLayer as String] as? Int) == 0,
+                      let boundsDict = info[kCGWindowBounds as String] as? [String: Any],
+                      let bounds = CGRect(dictionaryRepresentation: boundsDict as CFDictionary) else { continue }
+                let coversWidth = abs(bounds.minX - screenAX.minX) < 1 && abs(bounds.width - screenAX.width) < 1
+                let coversHeight = bounds.height >= screenAX.height * 0.9 && abs(bounds.maxY - screenAX.maxY) < 1
+                if coversWidth && coversHeight && menuBarHidden {
+                    return (true, "\(name) has a window covering the screen with the menu bar hidden")
+                }
             }
         }
-        return false
+
+        return (false, AX.isTrusted ? "\(name) isn't full screen" : "\(name) isn't full screen (Accessibility not granted, using window list only)")
     }
 }
