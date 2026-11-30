@@ -44,7 +44,9 @@ struct DockBarView: View {
         .id(profile.id)
         .transition(.asymmetric(
             insertion: .offset(x: isVertical ? 0 : slide, y: isVertical ? slide : 0).combined(with: .opacity).combined(with: .scale(scale: 0.92)),
+            // A quick removal so the old dock leaves the layout fast and doesn't hold the bar open.
             removal: .offset(x: isVertical ? 0 : -slide, y: isVertical ? -slide : 0).combined(with: .opacity)
+                .animation(.easeOut(duration: 0.16))
         ))
         .padding(a.padding)
         // The glass slab is an NSGlassEffectView *behind* this view (DockContentView).

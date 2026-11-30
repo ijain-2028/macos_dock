@@ -39,6 +39,7 @@ final class DockWindowController {
     let panel = DockPanel()
     private let edgeMonitor = EdgeRevealMonitor()
     private var content: DockContentView!
+    private var lastProfileId: String?
 
     private var screen: NSScreen = NSScreen.screens.first ?? NSScreen.main!
     private var isHovering = false
@@ -127,6 +128,23 @@ final class DockWindowController {
         } else if isShown {
             hide()
         }
+
+        // Profile switched: move the glass to the new dock's size right away (after the window
+        // frame above is updated, so the slab is centred correctly).
+        if profile.id != lastProfileId {
+            let isFirst = lastProfileId == nil
+            lastProfileId = profile.id
+            if !isFirst { content.animateToBarSize(computedBarSize(), duration: 0.42) }
+        }
+    }
+
+    /// The bar's unmagnified size for the current profile, from the same maths SwiftUI's layout uses.
+    private func computedBarSize() -> CGSize {
+        let tiles = DockLayout.tiles(for: profile, running: model.running)
+        let base = DockLayout.baseSize(tiles: tiles, profile.appearance)
+        return behavior.position == .bottom
+            ? CGSize(width: base.length, height: base.thickness)
+            : CGSize(width: base.thickness, height: base.length)
     }
 
     private func reveal() {
