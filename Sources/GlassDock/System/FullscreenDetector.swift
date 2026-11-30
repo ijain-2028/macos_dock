@@ -8,7 +8,12 @@ import Observation
 ///  * a light polling timer as a safety net (e.g. a video player entering full screen without a
 ///    space change notification reaching us).
 ///
-/// Three independent checks; any one of them counts:
+/// First, two direct "what kind of Space is this?" checks (see SpaceInfo.swift):
+///  A. The window server's Space type for the dock's display (what Ice and AltTab use). When it
+///     gives a definite answer, that answer wins.
+///  B. A public-API probe window that can't enter full-screen Spaces.
+///
+/// Then, if neither is available, three checks on the frontmost app; any one of them counts:
 ///  1. Accessibility: *any* window of the frontmost app has `AXFullScreen` = true. Only checking the
 ///     focused window misses apps whose focused element is a panel or sheet.
 ///  2. Window list: a normal-level window of the frontmost app spans the screen's full width and
@@ -27,8 +32,10 @@ final class FullscreenDetector {
     @ObservationIgnored var screenProvider: () -> NSScreen? = { NSScreen.screens.first }
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var tokens: [NSObjectProtocol] = []
+    @ObservationIgnored private var probe: FullscreenProbe?
 
     func start() {
+        probe = FullscreenProbe()
         let nc = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
             tokens.append(nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -57,6 +64,24 @@ final class FullscreenDetector {
 
     private func compute() -> (Bool, String) {
         guard let screen = screenProvider() else { return (false, "No screen") }
+
+        // A + B: ask what kind of Space is showing.
+        probe?.place(on: screen)
+        let probeSays = probe?.indicatesFullscreen ?? false
+        switch SpaceInfo.currentSpaceKind(on: screen) {
+        case .fullscreen?:
+            return (true, "Full-screen Space (window server) · probe: \(probeSays ? "full screen" : "normal")")
+        case .user?, .system?:
+            // A definite "normal Space" answer. The probe can still override it, in case a future
+            // macOS changes the raw type values.
+            if probeSays { return (true, "Full-screen Space (probe window excluded from this Space)") }
+            return (false, "Normal Space (window server)")
+        case .unknown(let raw)?:
+            if probeSays { return (true, "Full-screen Space (probe; window server type \(raw))") }
+        case nil:
+            if probeSays { return (true, "Full-screen Space (probe; window server unavailable)") }
+        }
+
         guard let front = NSWorkspace.shared.frontmostApplication else { return (false, "No frontmost app") }
         if front.processIdentifier == getpid() { return (isFullscreen, "GlassDock is frontmost (keeping last state)") }
         let name = front.localizedName ?? "frontmost app"
