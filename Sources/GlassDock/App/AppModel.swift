@@ -20,8 +20,6 @@ final class AppModel {
     let fullscreen = FullscreenDetector()
     let stacks = FolderStackRegistry()
     let trash = TrashState()
-    /// Status of the full-screen edge guard, for Settings. Provided by AppDelegate.
-    @ObservationIgnored var edgeGuardStatus: () -> String = { "Unknown" }
 
     /// The app's single model, for the few non-view helpers (like DockActions) that need it.
     static weak var shared: AppModel?

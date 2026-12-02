@@ -27,15 +27,6 @@ final class SystemDockController {
 
     var isHiddenByUs: Bool { UserDefaults.standard.dictionary(forKey: savedKey) != nil }
 
-    /// The screen edge the system Dock lives on ("orientation" in its preferences).
-    var edge: NSRectEdge {
-        switch Self.read("orientation") as? String {
-        case "left": .minX
-        case "right": .maxX
-        default: .minY
-        }
-    }
-
     init() { isSystemDockHidden = Self.readIsHidden() }
 
     /// Makes the system Dock state match the config. Safe to call repeatedly.

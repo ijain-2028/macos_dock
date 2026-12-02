@@ -147,10 +147,10 @@ cd tools/schema-check && pnpm i && pnpm run all   # validate examples + regenera
   windows after they move. A zoomed window may flash under the dock for a frame before snapping above it.
 - **Now Playing for every app** needs the bundled adapter (`--with-nowplaying`). Without it, only
   Music and Spotify are shown, through AppleScript.
-- **The system Dock over full-screen apps.** macOS ignores the autohide delay in full screen, so
-  GlassDock keeps the pointer off the screen's last pixel row there (screen corners excluded, and
-  not while a mouse button is held). You can turn this off in Settings › General. It needs
-  Accessibility.
+- **The system Dock over full-screen apps.** macOS ignores the autohide delay in full screen and
+  always shows its own Dock when the pointer presses the screen edge. No app can prevent this
+  (Supercharge documents the same limit). GlassDock still slides in there too. Making the system
+  Dock small (System Settings › Desktop & Dock › Size) keeps it unobtrusive.
 - **Badges** come from the hidden system Dock's Accessibility tree, so they need Accessibility permission.
 - Dragging a tile off the dock doesn't remove it. Use right-click › Remove from Dock.
 - Minimized windows go to the hidden system Dock. They're listed (◇) in the app's right-click menu.

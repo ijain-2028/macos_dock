@@ -21,7 +21,6 @@
       "properties": {
         "hideSystemDock": { "type": "boolean", "default": true, "description": "Hide the macOS Dock while GlassDock runs." },
         "restoreSystemDockOnQuit": { "type": "boolean", "default": true },
-        "blockSystemDockInFullscreen": { "type": "boolean", "default": true, "description": "Stop the macOS Dock appearing over full-screen apps by keeping the pointer off the screen's last pixel row (screen corners excluded)." },
         "swipeToSwitch": { "type": "boolean", "default": true, "description": "Two-finger horizontal swipe over the dock switches profiles." },
         "profileHotkeys": { "type": "boolean", "default": true, "description": "Ctrl+Opt+Cmd+Left/Right cycle profiles, Ctrl+Opt+Cmd+1..9 jump to one." },
         "launchAtLogin": { "type": "boolean", "default": false },

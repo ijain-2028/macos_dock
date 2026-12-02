@@ -11,7 +11,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var onboarding: OnboardingWindowController?
     private var statusItem: NSStatusItem?
     private var permissionTimer: Timer?
-    private let edgeGuard = FullscreenEdgeGuard()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let model = AppModel()
@@ -30,18 +29,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.trash.start()
         model.nowPlaying.start()
         model.fullscreen.start()
-
-        // Keep the system Dock from popping up over full-screen apps.
-        edgeGuard.isActive = { [weak self] in
-            guard let model = self?.model else { return false }
-            let g = model.config.global
-            return g.blockSystemDockInFullscreen && g.hideSystemDock && model.systemDock.isSystemDockHidden
-                && model.fullscreen.isFullscreen
-        }
-        edgeGuard.edge = { [weak self] in self?.model.systemDock.edge ?? .minY }
-        edgeGuard.screen = { [weak self] in self?.model.fullscreen.screenProvider() }
-        edgeGuard.start()
-        model.edgeGuardStatus = { [weak self] in self?.edgeGuard.statusDescription ?? "Unknown" }
         if model.config.global.showBadges { model.badges.start() }
 
         dock = DockWindowController(model: model)

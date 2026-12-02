@@ -133,8 +133,6 @@ struct GeneralSettings: View {
             Section("System Dock") {
                 Toggle("Hide the macOS Dock while GlassDock runs", isOn: $store.config.global.hideSystemDock)
                 Toggle("Restore the macOS Dock when quitting", isOn: $store.config.global.restoreSystemDockOnQuit)
-                Toggle("Block the macOS Dock over full-screen apps", isOn: $store.config.global.blockSystemDockInFullscreen)
-                    .help("macOS ignores the autohide delay in full screen. This keeps the pointer off the screen's last pixel row (corners excluded) so only GlassDock appears. Needs Accessibility.")
                 LabeledContent("macOS Dock is currently", value: model.systemDock.isSystemDockHidden ? "Hidden" : "Visible")
                 if let error = model.systemDock.lastError {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -231,8 +229,6 @@ struct PermissionsSettings: View {
             Section("Full-screen detection") {
                 LabeledContent("Right now", value: model.fullscreen.isFullscreen ? "Full screen" : "Not full screen")
                 Text(model.fullscreen.reason).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
-                // Re-read whenever full-screen state changes (the guard itself isn't observable).
-                LabeledContent("System Dock blocker", value: model.fullscreen.isFullscreen ? model.edgeGuardStatus() : model.edgeGuardStatus())
             }
             Section("Now Playing source") {
                 LabeledContent("Using", value: model.nowPlaying.source.rawValue)

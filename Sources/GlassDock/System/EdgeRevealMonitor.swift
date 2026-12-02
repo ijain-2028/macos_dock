@@ -45,15 +45,23 @@ final class EdgeRevealMonitor {
 
     private func handle(_ p: NSPoint) {
         onMove?(p)
-        guard let screen = NSScreen.screens.first(where: { NSMouseInRect(p, $0.frame, false) }) else { return }
+        // Grow each screen by a point when matching: a pointer pinned to the very edge can sit exactly
+        // on the frame's boundary, which a strict containment test treats as "on no screen".
+        guard let screen = NSScreen.screens.first(where: { $0.frame.insetBy(dx: -1, dy: -1).contains(p) }) else { return }
         let f = screen.frame
+        // A generous zone (4 pt): the pointer can't always reach the last pixel exactly, and
+        // floating-point positions right on a boundary made a 2 pt zone fire unreliably.
+        let zone: CGFloat = 4
         let atEdge: Bool = switch edge {
-        case .minY: p.y <= f.minY + 2
-        case .minX: p.x <= f.minX + 2
-        case .maxX: p.x >= f.maxX - 2
+        case .minY: p.y <= f.minY + zone
+        case .minX: p.x <= f.minX + zone
+        case .maxX: p.x >= f.maxX - zone
         default: false
         }
         if atEdge {
+            // Start the dwell timer on the first event in the zone. A pointer pressed against the edge
+            // produces no further events, so this pending work item is what reveals the dock. Small
+            // movements inside the zone don't restart it.
             if dwellWork == nil || dwellScreen != screen {
                 dwellWork?.cancel()
                 dwellScreen = screen

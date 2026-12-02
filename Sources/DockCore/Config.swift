@@ -85,9 +85,6 @@ public struct GlobalSettings: Codable, Equatable, Sendable {
     public var hideSystemDock: Bool = true
     /// Put the system Dock back exactly as it was when GlassDock quits.
     public var restoreSystemDockOnQuit: Bool = true
-    /// Keep the system Dock from popping up over full-screen apps (macOS ignores the autohide delay
-    /// there). Works by nudging the pointer off the screen's last pixel row. Needs Accessibility.
-    public var blockSystemDockInFullscreen: Bool = true
     /// Two-finger horizontal swipe over the dock switches profiles.
     public var swipeToSwitch: Bool = true
     /// ⌃⌥⌘← / ⌃⌥⌘→ cycle profiles, ⌃⌥⌘1…9 jump to a profile.
@@ -104,7 +101,7 @@ public struct GlobalSettings: Codable, Equatable, Sendable {
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case hideSystemDock, restoreSystemDockOnQuit, blockSystemDockInFullscreen, swipeToSwitch, profileHotkeys, launchAtLogin
+        case hideSystemDock, restoreSystemDockOnQuit, swipeToSwitch, profileHotkeys, launchAtLogin
         case showMenuBarIcon, showBadges, statsInterval, avoidanceExcludedBundleIds
     }
 
@@ -113,7 +110,6 @@ public struct GlobalSettings: Codable, Equatable, Sendable {
         let d = GlobalSettings()
         hideSystemDock = try c.value(.hideSystemDock, d.hideSystemDock)
         restoreSystemDockOnQuit = try c.value(.restoreSystemDockOnQuit, d.restoreSystemDockOnQuit)
-        blockSystemDockInFullscreen = try c.value(.blockSystemDockInFullscreen, d.blockSystemDockInFullscreen)
         swipeToSwitch = try c.value(.swipeToSwitch, d.swipeToSwitch)
         profileHotkeys = try c.value(.profileHotkeys, d.profileHotkeys)
         launchAtLogin = try c.value(.launchAtLogin, d.launchAtLogin)

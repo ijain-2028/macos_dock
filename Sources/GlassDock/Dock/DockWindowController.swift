@@ -55,6 +55,8 @@ final class DockWindowController {
     private var swipeAccumulator: CGFloat = 0
     private var swipeFired = false
     private var lastAppliedFrame: CGRect = .zero
+    private var lastFullscreen: Bool?
+    private var watchdog: Timer?
 
     init(model: AppModel) {
         self.model = model
@@ -97,6 +99,14 @@ final class DockWindowController {
         setupEdgeMonitor()
         setupSwipe()
         update(force: true)
+
+        // Safety net: once a second, re-derive hover/reveal state from the real pointer position.
+        // SwiftUI hover callbacks can be missed (e.g. the window moved or was ordered out under the
+        // pointer), which used to leave the dock stuck shown or stuck hidden.
+        watchdog = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.syncWithPointer() }
+        }
+        watchdog?.tolerance = 0.3
     }
 
     private var profile: Profile { model.activeProfile }
@@ -113,7 +123,18 @@ final class DockWindowController {
     }
 
     func update(force: Bool = false) {
-        if behavior.screen == .primary, let primary = NSScreen.screens.first, primary != screen { screen = primary }
+        refreshScreen()
+
+        // Entering or leaving full screen starts from a clean slate: no leftover edge reveal or
+        // stale hover from the previous Space.
+        let fullscreen = model.fullscreen.isFullscreen
+        if lastFullscreen != fullscreen {
+            lastFullscreen = fullscreen
+            isEdgeRevealed = false
+            hideWork?.cancel()
+            isHovering = pointerIsOverDock(margin: 4)
+        }
+
         edgeMonitor.edge = rectEdge
         content.position = behavior.position
         content.configure(appearance: profile.appearance, tint: profile.effectiveTint)
@@ -165,6 +186,7 @@ final class DockWindowController {
     private func hide() {
         isShown = false
         isEdgeRevealed = false
+        isHovering = false
         let target = offscreen(panel.frame)
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.22
@@ -293,19 +315,50 @@ final class DockWindowController {
         avoid.setReservation(.init(edge: rectEdge, thickness: thickness, screenFrame: screen.frame))
     }
 
+    // MARK: - Pointer truth
+
+    /// Keeps `screen` pointing at a live NSScreen (objects are replaced after sleep/display changes).
+    private func refreshScreen() {
+        if behavior.screen == .primary, let primary = NSScreen.screens.first {
+            if primary !== screen { screen = primary }
+        } else if let live = NSScreen.screens.first(where: { $0.displayID == screen.displayID }) {
+            if live !== screen { screen = live }
+        } else if let first = NSScreen.screens.first {
+            screen = first
+        }
+    }
+
+    private func pointerIsOverDock(margin: CGFloat) -> Bool {
+        isShown && panel.frame.insetBy(dx: -margin, dy: -margin).contains(NSEvent.mouseLocation)
+    }
+
+    /// Re-derives hover/reveal from where the pointer really is.
+    private func syncWithPointer() {
+        if isHovering && !pointerIsOverDock(margin: 4) {
+            setHovering(false)            // a missed "hover ended": collapse and, if edge-revealed, hide
+        }
+        if isEdgeRevealed && !isHovering && !pointerIsOverDock(margin: 24) {
+            scheduleHide()
+        }
+        if !isShown && isEdgeRevealed { isEdgeRevealed = false }   // revealed flag without a visible dock
+    }
+
     // MARK: - Edge reveal & screen following
 
     private func setupEdgeMonitor() {
         edgeMonitor.onEdgeDwell = { [weak self] edgeScreen in
             guard let self else { return }
-            if self.behavior.screen == .pointer && edgeScreen != self.screen {
+            if self.behavior.screen == .pointer && edgeScreen.displayID != self.screen.displayID {
                 // Move the dock to the screen the pointer is pushing against.
                 self.screen = edgeScreen
                 if self.isShown { self.isShown = false; self.panel.orderOut(nil) }
                 self.update(force: true)
                 return
             }
-            guard edgeScreen == self.screen, self.shouldAutohide, !self.isEdgeRevealed else { return }
+            self.refreshScreen()
+            // Compare displays by ID: macOS recreates NSScreen objects after sleep or display changes,
+            // so comparing the objects themselves can silently stop matching.
+            guard edgeScreen.displayID == self.screen.displayID, self.shouldAutohide, !self.isEdgeRevealed else { return }
             self.isEdgeRevealed = true
             self.update()
         }

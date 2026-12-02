@@ -83,3 +83,11 @@ enum IconCache {
         return bundleId
     }
 }
+
+extension NSScreen {
+    /// Stable identifier for the physical display. NSScreen objects themselves are recreated
+    /// after sleep/wake and display changes, so compare these instead of the objects.
+    var displayID: CGDirectDisplayID? {
+        (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value
+    }
+}
